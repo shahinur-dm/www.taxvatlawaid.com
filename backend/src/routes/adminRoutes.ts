@@ -21,6 +21,19 @@ import {
   updateInquiryStatus,
 } from '../controllers/inquiryController';
 import {
+  deleteLead,
+  exportLeadsCsv,
+  getAdminLeads,
+  getLeadById,
+  updateLeadNotes,
+  updateLeadStatus,
+} from '../controllers/leadController';
+import {
+  getAdminSiteImages,
+  resetSiteImage,
+  uploadSiteImage,
+} from '../controllers/siteImageController';
+import {
   createService,
   deleteService,
   getAdminServices,
@@ -37,8 +50,11 @@ import {
   updateArticleSchema,
   updateContentSchema,
   updateInquiryStatusSchema,
+  updateLeadNotesSchema,
+  updateLeadStatusSchema,
   updateServiceSchema,
   updateSettingsSchema,
+  uploadImageSchema,
 } from '../validators/schemas';
 
 const router = Router();
@@ -92,6 +108,31 @@ router.patch(
   updateInquiryStatus
 );
 router.delete('/inquiries/:id', deleteInquiry);
+
+// Landing Page Leads management
+router.get('/leads', getAdminLeads);
+router.get('/leads/export', exportLeadsCsv);
+router.get('/leads/:id', getLeadById);
+router.patch(
+  '/leads/:id/status',
+  validateBody(updateLeadStatusSchema),
+  updateLeadStatus
+);
+router.patch(
+  '/leads/:id/notes',
+  validateBody(updateLeadNotesSchema),
+  updateLeadNotes
+);
+router.delete('/leads/:id', deleteLead);
+
+// Website & Landing Page Image management
+router.get('/site-images', getAdminSiteImages);
+router.post(
+  '/site-images/upload',
+  validateBody(uploadImageSchema),
+  uploadSiteImage
+);
+router.post('/site-images/reset', resetSiteImage);
 
 export default router;
 

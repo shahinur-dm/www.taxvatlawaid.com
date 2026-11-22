@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
-import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowRight, ImageIcon, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { api, extractErrorMessage } from '@/lib/api';
 import { FALLBACK_CONTENT } from '@/lib/defaults';
@@ -86,7 +87,24 @@ export default function AdminContentPage() {
           <Loader2 className="h-8 w-8 animate-spin text-navy-800" />
         </div>
       ) : (
-        <form onSubmit={handleSave} className="space-y-6">
+        <div className="space-y-6">
+          <div className="bg-navy-50 border border-navy-200/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-navy-950">
+            <div className="flex items-center gap-2.5">
+              <ImageIcon className="h-4 w-4 text-navy-800 shrink-0" />
+              <span>
+                <strong>Need to update website images or photography?</strong> Manage all 14 Main Website &amp; Landing Page images directly in Image Management.
+              </span>
+            </div>
+            <Link
+              href="/admin/landing-page"
+              className="inline-flex items-center gap-1.5 font-bold text-navy-900 hover:text-navy-700 bg-white px-3 py-1.5 rounded-lg border border-navy-200 shrink-0 shadow-2xs"
+            >
+              <span>Manage Images</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <form onSubmit={handleSave} className="space-y-6">
           {/* Hero Section */}
           <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
             <h2 className="text-base font-extrabold text-navy-800 border-b border-slate-100 pb-2">
@@ -408,6 +426,7 @@ export default function AdminContentPage() {
             </button>
           </div>
         </form>
+      </div>
       )}
     </AdminShell>
   );

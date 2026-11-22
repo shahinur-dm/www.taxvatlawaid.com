@@ -20,7 +20,7 @@ export function HeroSection({ content }: HeroSectionProps) {
       {/* Architectural Legal Chamber Photography */}
       <div className="absolute inset-0 z-0">
         <img
-          src="/images/hero-chamber.jpg"
+          src={content.images?.heroSection || '/images/hero-chamber.jpg'}
           alt="TaxVat LawAid Executive Legal Chamber"
           className="h-full w-full object-cover object-center opacity-55 scale-[1.02]"
         />

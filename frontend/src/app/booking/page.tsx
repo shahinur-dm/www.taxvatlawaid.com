@@ -8,9 +8,19 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Book an Appointment',
+  title: 'Book an Appointment & Consultation | TaxVat LawAid',
   description:
-    'Reserve a 30-minute legal consultation slot (Chamber Visit, Video Call, or Phone Call) Sunday–Thursday, 3:00 PM – 8:00 PM Asia/Dhaka.',
+    'Schedule a 30-minute legal or tax consultation (Chamber Visit in Ramna, Dhaka, Video Call, or Phone Call) with Advocate Hossain Ahmed (Khan). Sunday–Thursday, 3:00 PM – 8:00 PM BST.',
+  alternates: {
+    canonical: 'https://taxvatlawaid.com/booking',
+  },
+  openGraph: {
+    title: 'Book a Consultation | TaxVat LawAid Dhaka Chamber',
+    description:
+      'Reserve an appointment slot with Advocate Hossain Ahmed (Khan) for Income Tax, VAT, Customs, RJSC compliance, or High Court matters.',
+    url: 'https://taxvatlawaid.com/booking',
+    images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+  },
 };
 
 export default async function BookingPage() {

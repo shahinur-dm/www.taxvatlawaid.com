@@ -59,6 +59,10 @@ export function SiteHeader({
 
   const whatsappDigits = (content.contactWhatsapp || '01614446444').replace(/\D/g, '');
   const whatsappUrl = `https://wa.me/${whatsappDigits.startsWith('88') ? whatsappDigits : `88${whatsappDigits}`}`;
+  const landingPageUrl =
+    settings.landingPageUrl ||
+    process.env.NEXT_PUBLIC_LANDING_PAGE_URL ||
+    'https://wwwtaxvatlawaidcomlandingpage.vercel.app/';
 
   const openDropdown = () => {
     if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
@@ -149,7 +153,7 @@ export function SiteHeader({
           <Link href="/" className="flex items-center gap-3 group shrink-0">
             <div className="h-11 w-11 sm:h-12 sm:w-12 rounded-full bg-white p-0.5 shadow-sm ring-1 ring-champagne-400/40 flex items-center justify-center shrink-0">
               <img
-                src="/images/taxvat-logo.svg"
+                src={content.images?.websiteLogo || '/images/taxvat-logo.svg'}
                 alt={`${content.brandName} Logo`}
                 className="h-full w-full object-contain"
               />
@@ -274,7 +278,7 @@ export function SiteHeader({
           </nav>
 
           {/* CTA + Mobile Menu Toggle */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <Link
               href="/booking"
               className={`hidden sm:inline-flex items-center gap-2 text-xs xl:text-[13px] font-semibold px-4 xl:px-5 py-2.5 rounded transition-all tracking-wide ${
@@ -286,6 +290,19 @@ export function SiteHeader({
               <Calendar className="h-3.5 w-3.5" />
               <span>Book an Appointment</span>
             </Link>
+
+            {/* Designated Book Now Button linking to Landing Page */}
+            <a
+              href={landingPageUrl}
+              className={`hidden sm:inline-flex items-center gap-1.5 text-xs xl:text-[13px] font-semibold px-3.5 sm:px-4 xl:px-5 py-2.5 rounded transition-all tracking-wide ${
+                isTransparent
+                  ? 'bg-brandRed-600 hover:bg-brandRed-700 text-white shadow-lg shadow-brandRed-900/30 border border-brandRed-400/40'
+                  : 'bg-brandRed-600 hover:bg-brandRed-700 text-white shadow-sm border border-brandRed-700'
+              }`}
+            >
+              <span>Book Now</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
 
             <button
               type="button"
@@ -398,8 +415,16 @@ export function SiteHeader({
                 <span>Book an Appointment</span>
               </Link>
               <a
+                href={landingPageUrl}
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center justify-center gap-2 bg-brandRed-600 hover:bg-brandRed-700 text-white font-semibold py-3 px-4 rounded text-sm shadow-sm"
+              >
+                <span>Book Now</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
                 href="tel:01614446444"
-                className="inline-flex items-center justify-center gap-2 bg-ivory-100 border border-ivory-300 text-midnight-900 font-semibold py-3 px-4 rounded text-sm"
+                className="inline-flex items-center justify-center gap-2 bg-ivory-100 border border-ivory-300 text-midnight-900 font-semibold py-3 px-4 rounded text-sm sm:col-span-2"
               >
                 <Phone className="h-4 w-4 text-champagne-600" />
                 <span>Call 01614446444 / 01343226633</span>

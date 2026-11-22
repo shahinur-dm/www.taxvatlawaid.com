@@ -19,9 +19,28 @@ export async function generateMetadata({
   if (!article) {
     return { title: 'Article Not Found' };
   }
+  const url = `https://taxvatlawaid.com/insights/${article.slug}`;
+  const title = `${article.title} | TaxVat LawAid Bangladesh`;
+  const description = `${article.summary} Strategic legal and compliance advisory from TaxVat LawAid Dhaka.`;
+
   return {
-    title: article.title,
-    description: article.summary,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+    },
   };
 }
 

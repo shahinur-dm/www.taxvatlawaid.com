@@ -9,9 +9,19 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Contact & Dhaka Chamber',
+  title: 'Contact Chamber & Directions | Ramna, Dhaka | TaxVat LawAid',
   description:
-    'Visit TaxVat LawAid & TaxAid at 14/7, Eastern Mansion, Lift-14, 67/9, Pioneer Road, Ramna, Dhaka or reach us by phone, WhatsApp, or email.',
+    'Visit TaxVat LawAid & TaxAid at 14/7, Eastern Mansion, Lift-14, 67/9, Pioneer Road, Ramna, Dhaka. Hotlines: 01614-446444, 01343-226633. WhatsApp support available.',
+  alternates: {
+    canonical: 'https://taxvatlawaid.com/contact',
+  },
+  openGraph: {
+    title: 'Contact Chamber & Directions | TaxVat LawAid',
+    description:
+      'Ramna, Dhaka legal chamber contact information, telephone hotlines, WhatsApp, and location details.',
+    url: 'https://taxvatlawaid.com/contact',
+    images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+  },
 };
 
 export default async function ContactPage() {

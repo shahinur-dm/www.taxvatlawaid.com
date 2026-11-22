@@ -20,6 +20,7 @@ export const FALLBACK_SETTINGS: PublicSettings = {
   seoDescription:
     'TaxVat LawAid provides integrated legal, income tax, VAT, customs, RJSC company registration, intellectual property, and litigation support in Bangladesh.',
   whatsappDispatchEnabled: true,
+  landingPageUrl: 'https://wwwtaxvatlawaidcomlandingpage.vercel.app/',
 };
 
 export const FALLBACK_CONTENT: WebsiteContentData = {
@@ -171,6 +172,13 @@ export const FALLBACK_CONTENT: WebsiteContentData = {
     linkedin: '',
     youtube: '',
     whatsapp: 'https://wa.me/8801614446444',
+  },
+  images: {
+    heroSection: '/images/hero-chamber.jpg',
+    aboutSection: '/images/about-chamber.jpg',
+    counselProfile: '/images/counsel-desk.jpg',
+    websiteLogo: '/images/taxvat-logo.svg',
+    landingHero: '/images/hero-chamber.jpg',
   },
 };
 

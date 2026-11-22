@@ -6,6 +6,7 @@ import { getPublicServices } from '../controllers/serviceController';
 import { getPublicSettings } from '../controllers/settingsController';
 import { bookingLimiter } from '../middleware/rateLimiter';
 import { validateBody } from '../middleware/validate';
+import { getAvailableSlotsForDate } from '../services/slotService';
 import { createInquirySchema } from '../validators/schemas';
 
 const router = Router();
@@ -16,6 +17,34 @@ router.get('/content', getPublicContent);
 router.get('/articles', getPublicArticles);
 router.get('/articles/:slug', getPublicArticleBySlug);
 router.post('/inquiries', bookingLimiter, validateBody(createInquirySchema), createInquiry);
+
+// Direct compatibility endpoint for Landing Page availability picker
+router.get('/availability', async (req, res, next) => {
+  try {
+    const dateStr = (req.query.date as string) || '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      res.status(400).json({ error: 'Date must be formatted as YYYY-MM-DD' });
+      return;
+    }
+    const result = await getAvailableSlotsForDate(dateStr);
+    res.status(200).json({
+      date: result.date,
+      isWorkingDay: result.isAvailableDay && !result.isPastDate,
+      blockedReason: result.message || null,
+      configured: true,
+      slots: result.slots.map((s) => ({
+        slot_time: s.time24,
+        slot_label: s.label,
+        max_bookings: 1,
+        booked_count: s.available ? 0 : 1,
+        is_available: s.available,
+        blocked_reason: s.available ? null : s.reason || 'Reserved',
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 export default router;
 

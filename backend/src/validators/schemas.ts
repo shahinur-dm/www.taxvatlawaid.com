@@ -204,5 +204,63 @@ export const updateContentSchema = z.object({
       whatsapp: z.string().max(300).optional(),
     })
     .optional(),
+  images: z.record(z.string()).optional(),
 });
+
+export const LEAD_STATUS_VALUES = [
+  'New',
+  'Pending',
+  'Contacted',
+  'In Progress',
+  'Completed',
+  'Cancelled',
+] as const;
+
+export const createLeadSchema = z.object({
+  fullName: z.string().min(2, 'Name must be at least 2 characters').max(120).optional(),
+  name: z.string().min(2).max(120).optional(),
+  phone: z.string().min(6, 'Valid phone number is required').max(30),
+  whatsappNumber: z.string().max(30).optional().default(''),
+  email: z.string().email().or(z.literal('')).optional().default(''),
+  clientType: z.string().max(100).optional().default('Individual'),
+  serviceCategory: z.string().min(2, 'Service category is required').max(150).optional(),
+  requestedService: z.string().min(2).max(150).optional(),
+  consultationType: z.string().max(80).optional().default('Chamber Visit'),
+  preferredDate: z.string().max(40).optional().default(''),
+  preferredTime: z.string().max(40).optional().default(''),
+  description: z.string().max(4000).optional().default(''),
+  message: z.string().max(4000).optional().default(''),
+  privacyConsent: z.boolean().optional().default(true),
+  leadSource: z.string().max(80).optional().default('Landing Page'),
+  utmSource: z.string().max(100).optional().default(''),
+  utmMedium: z.string().max(100).optional().default(''),
+  utmCampaign: z.string().max(100).optional().default(''),
+  utmTerm: z.string().max(100).optional().default(''),
+  utmContent: z.string().max(100).optional().default(''),
+  fbclid: z.string().max(200).optional().default(''),
+  gclid: z.string().max(200).optional().default(''),
+  website_hp: z.string().max(100).optional().default(''),
+});
+
+export const updateLeadStatusSchema = z.object({
+  status: z.enum(LEAD_STATUS_VALUES, {
+    errorMap: () => ({ message: 'Invalid lead status' }),
+  }),
+});
+
+export const updateLeadNotesSchema = z.object({
+  adminNotes: z.string().max(5000, 'Admin notes cannot exceed 5000 characters'),
+});
+
+export const uploadImageSchema = z.object({
+  sectionKey: z.string().min(1, 'Section key is required').max(80),
+  imageBase64: z.string().min(10, 'Image data is required'),
+  fileName: z.string().max(150).optional(),
+});
+
+export const updateSiteImageSchema = z.object({
+  sectionKey: z.string().min(1, 'Section key is required'),
+  currentUrl: z.string().min(1, 'Image URL is required'),
+});
+
 

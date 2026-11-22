@@ -107,6 +107,7 @@ export interface PublicSettings {
   siteTitle: string;
   seoDescription: string;
   whatsappDispatchEnabled: boolean;
+  landingPageUrl?: string;
 }
 
 export interface SixStepItem {
@@ -163,6 +164,7 @@ export interface WebsiteContentData {
     youtube: string;
     whatsapp: string;
   };
+  images?: Record<string, string>;
 }
 
 export interface AdminUser {
@@ -228,6 +230,53 @@ export interface InquiryItem {
   subject: string;
   message: string;
   status: 'New' | 'Reviewed' | 'Responded';
+  createdAt: string;
+}
+
+export type LeadStatus =
+  | 'New'
+  | 'Pending'
+  | 'Contacted'
+  | 'In Progress'
+  | 'Completed'
+  | 'Cancelled';
+
+export interface LeadItem {
+  _id: string;
+  leadReference: string;
+  fullName: string;
+  phone: string;
+  whatsappNumber?: string;
+  email?: string;
+  clientType?: string;
+  serviceCategory: string;
+  consultationType?: string;
+  preferredDate?: string;
+  preferredTime?: string;
+  description?: string;
+  privacyConsent?: boolean;
+  leadSource: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  status: LeadStatus;
+  adminNotes: string;
+  rawPayload?: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SiteImageItem {
+  _id: string;
+  sectionKey: string;
+  sectionTitle: string;
+  page?: string;
+  category: 'main_website' | 'landing_page' | 'branding';
+  description: string;
+  recommendedDimensions: string;
+  defaultUrl: string;
+  currentUrl: string;
+  updatedAt: string;
   createdAt: string;
 }
 

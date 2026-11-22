@@ -55,6 +55,7 @@ export interface IWebsiteContent extends Document {
     youtube: string;
     whatsapp: string;
   };
+  images?: Record<string, string>;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -210,6 +211,11 @@ const websiteContentSchema = new Schema<IWebsiteContent>(
       linkedin: { type: String, trim: true, default: '' },
       youtube: { type: String, trim: true, default: '' },
       whatsapp: { type: String, trim: true, default: 'https://wa.me/8801614446444' },
+    },
+    images: {
+      type: Map,
+      of: String,
+      default: {},
     },
   },
   {

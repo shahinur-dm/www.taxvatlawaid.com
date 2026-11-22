@@ -8,9 +8,19 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Practice Areas & Legal Services',
+  title: 'Practice Areas & Legal Services | Tax, VAT, Customs & Corporate Law',
   description:
-    'Explore TaxVat LawAid six core divisions: Income Tax, VAT & Supplementary Duty, Customs & International Trade, RJSC Company Law, Investment/IP, and High Court Litigation.',
+    'Explore TaxVat LawAid core divisions: Income Tax, VAT & Supplementary Duty, Customs, RJSC Company Law, IP & Trademarks, Revenue Appeals, Tribunals, and High Court Writs in Bangladesh.',
+  alternates: {
+    canonical: 'https://taxvatlawaid.com/services',
+  },
+  openGraph: {
+    title: 'Legal, Taxation, VAT, Customs & Corporate Services | TaxVat LawAid',
+    description:
+      'Comprehensive legal advisory, return filing, regulatory registration, IP protection, and dispute representation across Bangladesh.',
+    url: 'https://taxvatlawaid.com/services',
+    images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+  },
 };
 
 export default async function ServicesPage() {

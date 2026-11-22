@@ -1,7 +1,9 @@
 import { connectDatabase, disconnectDatabase } from '../config/db';
 import { env } from '../config/env';
+import { DEFAULT_SITE_IMAGES } from '../controllers/siteImageController';
 import { Admin } from '../models/Admin';
 import { Service } from '../models/Service';
+import { SiteImage } from '../models/SiteImage';
 import { WebsiteContent } from '../models/WebsiteContent';
 import { WebsiteSettings } from '../models/WebsiteSettings';
 import { DEFAULT_CONTENT, DEFAULT_SERVICES } from './seedData';
@@ -44,7 +46,17 @@ export async function runSeed(options?: { skipAdminIfMissingPassword?: boolean }
   }
   console.log(`[SEED] Ensured ${DEFAULT_SERVICES.length} default Services exist`);
 
-  // 4. Seed Initial Admin Account (never duplicates)
+  // 4. Seed Default Site Images (idempotent per sectionKey)
+  for (const img of DEFAULT_SITE_IMAGES) {
+    await SiteImage.updateOne(
+      { sectionKey: img.sectionKey },
+      { $setOnInsert: img },
+      { upsert: true }
+    );
+  }
+  console.log(`[SEED] Ensured ${DEFAULT_SITE_IMAGES.length} default Site Images exist`);
+
+  // 5. Seed Initial Admin Account (never duplicates)
   const adminEmail = env.seedAdminEmail.toLowerCase();
   const existingAdmin = await Admin.findOne({ email: adminEmail });
 

@@ -31,9 +31,28 @@ export async function generateMetadata({
     };
   }
 
+  const url = `https://taxvatlawaid.com/services/${service.slug}`;
+  const title = `${service.title} | TaxVat LawAid Bangladesh`;
+  const description = `${service.shortDescription} Chamber in Ramna, Dhaka. Advocate Hossain Ahmed (Khan).`;
+
   return {
-    title: service.title,
-    description: service.shortDescription,
+    title,
+    description,
+    alternates: {
+      canonical: url,
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+    },
   };
 }
 

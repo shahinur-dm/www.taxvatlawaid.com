@@ -8,9 +8,19 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Insights & Legal Knowledge Center',
+  title: 'Insights & Legal Knowledge Center | Tax, VAT & Corporate Updates Bangladesh',
   description:
-    'Verified tax updates, VAT compliance notes, customs regulations, RJSC company law resources, and business compliance guidance from TaxVat LawAid.',
+    'Verified statutory updates, Income Tax Act 2023 briefs, VAT & Mushak compliance guides, customs circulars, and RJSC company regulatory analyses from TaxVat LawAid.',
+  alternates: {
+    canonical: 'https://taxvatlawaid.com/insights',
+  },
+  openGraph: {
+    title: 'Insights & Legal Knowledge Center | TaxVat LawAid',
+    description:
+      'Verified regulatory updates and legal briefings across Tax, VAT, Customs, RJSC, and High Court practice in Bangladesh.',
+    url: 'https://taxvatlawaid.com/insights',
+    images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+  },
 };
 
 export default async function InsightsPage({

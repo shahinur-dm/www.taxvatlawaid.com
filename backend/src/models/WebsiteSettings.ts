@@ -14,6 +14,7 @@ export interface IWebsiteSettings extends Document {
   siteTitle: string;
   seoDescription: string;
   whatsappDispatchEnabled: boolean;
+  landingPageUrl: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -85,6 +86,11 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     whatsappDispatchEnabled: {
       type: Boolean,
       default: true,
+    },
+    landingPageUrl: {
+      type: String,
+      trim: true,
+      default: 'https://wwwtaxvatlawaidcomlandingpage.vercel.app/',
     },
   },
   {

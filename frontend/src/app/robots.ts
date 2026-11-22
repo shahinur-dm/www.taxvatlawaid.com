@@ -6,9 +6,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/admin/'],
+        disallow: ['/admin', '/admin/', '/api', '/api/'],
       },
     ],
-    sitemap: 'https://www-taxvatlawaid-com.vercel.app/sitemap.xml',
+    sitemap: 'https://taxvatlawaid.com/sitemap.xml',
   };
 }

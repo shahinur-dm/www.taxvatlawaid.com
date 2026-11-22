@@ -30,7 +30,7 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
               <div className="relative rounded-lg overflow-hidden bg-midnight-900 shadow-2xl shadow-midnight-900/15 border border-ivory-300">
                 <div className="aspect-[3/4] relative overflow-hidden">
                   <img
-                    src="/images/counsel-desk.jpg"
+                    src={content.images?.counselProfile || '/images/counsel-desk.jpg'}
                     alt={`${content.leadCounselName} - Chamber Briefs & Desk`}
                     className="h-full w-full object-cover object-center"
                   />

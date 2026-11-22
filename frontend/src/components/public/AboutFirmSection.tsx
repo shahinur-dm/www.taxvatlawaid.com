@@ -66,7 +66,7 @@ export function AboutFirmSection({ content }: AboutFirmSectionProps) {
                 <div className="rounded-lg overflow-hidden border border-ivory-300 shadow-xl shadow-midnight-900/10 bg-white">
                   <div className="aspect-[4/3] overflow-hidden">
                     <img
-                      src="/images/about-chamber.jpg"
+                      src={content.images?.aboutSection || '/images/about-chamber.jpg'}
                       alt="Architectural Corporate Law Atrium"
                       className="h-full w-full object-cover object-center"
                     />

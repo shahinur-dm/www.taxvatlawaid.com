@@ -14,9 +14,19 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'About Us & Lead Counsel',
+  title: 'About Us & Lead Counsel | TaxVat LawAid Bangladesh',
   description:
-    'Meet Lead Counsel Hossain Ahmed (Khan) and explore TaxVat LawAid (Associated Practice: TaxAid), our integrated legal model, vision, mission, and six-step client process.',
+    'Meet Advocate Hossain Ahmed (Khan), Lead Counsel & Proprietor of TaxVat LawAid (Associated Practice: TaxAid). Integrated legal, income tax, VAT, customs, and corporate counsel in Ramna, Dhaka.',
+  alternates: {
+    canonical: 'https://taxvatlawaid.com/about',
+  },
+  openGraph: {
+    title: 'About Us & Lead Counsel | TaxVat LawAid',
+    description:
+      'Meet Advocate Hossain Ahmed (Khan) and explore our integrated legal, tax, VAT, and corporate practice model in Dhaka, Bangladesh.',
+    url: 'https://taxvatlawaid.com/about',
+    images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+  },
 };
 
 export default async function AboutPage() {

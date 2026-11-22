@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { FALLBACK_SERVICES } from '@/lib/defaults';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www-taxvatlawaid-com.vercel.app';
+  const baseUrl = 'https://taxvatlawaid.com';
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
