@@ -51,6 +51,7 @@ export default function AdminContentPage() {
         aboutHeading: content.aboutHeading,
         aboutDescription: content.aboutDescription,
         aboutVision: content.aboutVision,
+        aboutYoutubeVideo: content.aboutYoutubeVideo,
         contactPhone: content.contactPhone,
         contactWhatsapp: content.contactWhatsapp,
         contactEmail: content.contactEmail,
@@ -212,6 +213,139 @@ export default function AdminContentPage() {
                 }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
+            </div>
+
+            {/* Embedded About YouTube Video (Screenshot 3 Placement) */}
+            <div className="mt-4 p-4 rounded-xl border border-red-200 bg-red-50/30 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block animate-pulse" />
+                    About Section Embedded YouTube Video (Screenshot 3)
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Embeds a responsive legal practice video directly above the atrium chamber photograph
+                  </p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={content.aboutYoutubeVideo?.enabled !== false}
+                    onChange={(e) =>
+                      setContent({
+                        ...content,
+                        aboutYoutubeVideo: {
+                          enabled: e.target.checked,
+                          url: content.aboutYoutubeVideo?.url || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                          title: content.aboutYoutubeVideo?.title || 'TaxVat LawAid — Chamber Overview',
+                          description:
+                            content.aboutYoutubeVideo?.description ||
+                            'Dedicated statutory counsel and corporate dispute representation at Eastern Mansion, Dhaka.',
+                        },
+                      })
+                    }
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
+                  <span className="ml-2 text-xs font-semibold text-slate-700">
+                    {content.aboutYoutubeVideo?.enabled !== false ? 'Enabled' : 'Disabled'}
+                  </span>
+                </label>
+              </div>
+
+              {content.aboutYoutubeVideo?.enabled !== false && (
+                <div className="space-y-3 pt-2">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                      YouTube Video URL
+                    </label>
+                    <input
+                      type="url"
+                      value={content.aboutYoutubeVideo?.url || ''}
+                      onChange={(e) =>
+                        setContent({
+                          ...content,
+                          aboutYoutubeVideo: {
+                            enabled: true,
+                            url: e.target.value,
+                            title: content.aboutYoutubeVideo?.title || 'TaxVat LawAid — Chamber Overview',
+                            description: content.aboutYoutubeVideo?.description || '',
+                          },
+                        })
+                      }
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                        Video Badge / Title
+                      </label>
+                      <input
+                        type="text"
+                        value={content.aboutYoutubeVideo?.title || ''}
+                        onChange={(e) =>
+                          setContent({
+                            ...content,
+                            aboutYoutubeVideo: {
+                              enabled: content.aboutYoutubeVideo?.enabled !== false,
+                              url: content.aboutYoutubeVideo?.url || '',
+                              title: e.target.value,
+                              description: content.aboutYoutubeVideo?.description || '',
+                            },
+                          })
+                        }
+                        placeholder="TaxVat LawAid — Practice Video"
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                        Video Description / Caption
+                      </label>
+                      <input
+                        type="text"
+                        value={content.aboutYoutubeVideo?.description || ''}
+                        onChange={(e) =>
+                          setContent({
+                            ...content,
+                            aboutYoutubeVideo: {
+                              enabled: content.aboutYoutubeVideo?.enabled !== false,
+                              url: content.aboutYoutubeVideo?.url || '',
+                              title: content.aboutYoutubeVideo?.title || '',
+                              description: e.target.value,
+                            },
+                          })
+                        }
+                        placeholder="Chamber consultation desk and litigation overview"
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  {/* YouTube Live Embed Preview */}
+                  {content.aboutYoutubeVideo?.url && (
+                    <div className="mt-2">
+                      <span className="text-[11px] font-bold uppercase text-slate-500 block mb-1">
+                        Live Embed Preview
+                      </span>
+                      <div className="aspect-video max-w-md rounded-xl overflow-hidden shadow border border-slate-200 bg-black">
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${
+                            content.aboutYoutubeVideo.url.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*)/)?.[1] || ''
+                          }`}
+                          title="About YouTube Video Preview"
+                          className="w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

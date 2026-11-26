@@ -11,12 +11,14 @@ import {
   ExternalLink,
   FileEdit,
   Globe,
+  Image,
   Inbox,
   LayoutDashboard,
   Loader2,
   LogOut,
   Menu,
   Settings,
+  Users,
   X,
 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -32,6 +34,8 @@ const NAV_ITEMS = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
   { label: 'Appointments', href: '/admin/appointments', icon: CalendarCheck },
   { label: 'Landing Page', href: '/admin/landing-page', icon: Globe },
+  { label: 'Team Members', href: '/admin/team', icon: Users },
+  { label: 'Photo & Video Gallery', href: '/admin/gallery', icon: Image },
   { label: 'Inquiries', href: '/admin/inquiries', icon: Inbox },
   { label: 'Insights & Articles', href: '/admin/insights', icon: BookOpen },
   { label: 'Services & Divisions', href: '/admin/services', icon: Briefcase },

@@ -16,6 +16,13 @@ import {
   updateArticle,
 } from '../controllers/articleController';
 import {
+  createGalleryItem,
+  deleteGalleryItem,
+  getAdminGalleryItemById,
+  getAdminGalleryItems,
+  updateGalleryItem,
+} from '../controllers/galleryController';
+import {
   deleteInquiry,
   getAdminInquiries,
   updateInquiryStatus,
@@ -28,6 +35,13 @@ import {
   updateLeadNotes,
   updateLeadStatus,
 } from '../controllers/leadController';
+import {
+  createTeamMember,
+  deleteTeamMember,
+  getAdminTeamMemberById,
+  getAdminTeamMembers,
+  updateTeamMember,
+} from '../controllers/teamController';
 import {
   getAdminSiteImages,
   resetSiteImage,
@@ -133,6 +147,20 @@ router.post(
   uploadSiteImage
 );
 router.post('/site-images/reset', resetSiteImage);
+
+// Team Members & Portfolio management
+router.get('/team', getAdminTeamMembers);
+router.get('/team/:id', getAdminTeamMemberById);
+router.post('/team', createTeamMember);
+router.patch('/team/:id', updateTeamMember);
+router.delete('/team/:id', deleteTeamMember);
+
+// Photo & Video Gallery management
+router.get('/gallery', getAdminGalleryItems);
+router.get('/gallery/:id', getAdminGalleryItemById);
+router.post('/gallery', createGalleryItem);
+router.patch('/gallery/:id', updateGalleryItem);
+router.delete('/gallery/:id', deleteGalleryItem);
 
 export default router;
 

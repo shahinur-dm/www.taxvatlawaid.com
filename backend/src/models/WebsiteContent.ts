@@ -56,6 +56,12 @@ export interface IWebsiteContent extends Document {
     whatsapp: string;
   };
   images?: Record<string, string>;
+  aboutYoutubeVideo?: {
+    enabled: boolean;
+    url: string;
+    title?: string;
+    description?: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -216,6 +222,12 @@ const websiteContentSchema = new Schema<IWebsiteContent>(
       type: Map,
       of: String,
       default: {},
+    },
+    aboutYoutubeVideo: {
+      enabled: { type: Boolean, default: true },
+      url: { type: String, default: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+      title: { type: String, default: 'TaxVat LawAid Corporate Chamber Overview' },
+      description: { type: String, default: 'Strategic Legal, Tax & Corporate Law Firm in Bangladesh' },
     },
   },
   {

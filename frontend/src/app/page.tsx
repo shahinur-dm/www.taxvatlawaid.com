@@ -5,7 +5,8 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const { content, settings, services, articles } = await fetchPublicSiteData();
+  const { content, settings, services, articles, team, gallery } =
+    await fetchPublicSiteData();
 
   return (
     <HomePageClient
@@ -13,6 +14,8 @@ export default async function HomePage() {
       settings={settings}
       services={services}
       articles={articles}
+      team={team}
+      gallery={gallery}
     />
   );
 }

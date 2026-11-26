@@ -159,6 +159,14 @@ export const updateContentSchema = z.object({
   aboutHeading: z.string().min(5).max(250).optional(),
   aboutDescription: z.string().min(10).max(1500).optional(),
   aboutVision: z.string().max(1000).optional(),
+  aboutYoutubeVideo: z
+    .object({
+      enabled: z.boolean().default(true),
+      url: z.string().default(''),
+      title: z.string().default(''),
+      description: z.string().default(''),
+    })
+    .optional(),
   aboutMission: z.array(z.string()).optional(),
   coreValues: z.array(z.string()).optional(),
   sixStepProcess: z

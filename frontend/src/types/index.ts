@@ -164,6 +164,12 @@ export interface WebsiteContentData {
     youtube: string;
     whatsapp: string;
   };
+  aboutYoutubeVideo?: {
+    enabled: boolean;
+    url: string;
+    title: string;
+    description: string;
+  };
   images?: Record<string, string>;
 }
 
@@ -278,6 +284,46 @@ export interface SiteImageItem {
   currentUrl: string;
   updatedAt: string;
   createdAt: string;
+}
+
+export interface TeamMemberItem {
+  _id: string;
+  fullName: string;
+  slug: string;
+  designation: string;
+  profilePhoto: string;
+  professionalQualifications?: string;
+  academicQualifications?: string;
+  shortDescription?: string;
+  biography?: string;
+  practiceAreas?: string[];
+  experience?: string;
+  memberships?: string[];
+  achievements?: string[];
+  email?: string;
+  phone?: string;
+  consultationCtaText?: string;
+  consultationCtaLink?: string;
+  displayOrder: number;
+  isFeatured: boolean;
+  isPublished: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface GalleryItem {
+  _id: string;
+  title: string;
+  type: 'photo' | 'video';
+  mediaUrl: string;
+  thumbnailUrl?: string;
+  youtubeUrl?: string;
+  caption?: string;
+  category: string;
+  displayOrder: number;
+  isPublished: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 

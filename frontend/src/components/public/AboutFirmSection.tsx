@@ -60,8 +60,47 @@ export function AboutFirmSection({ content }: AboutFirmSectionProps) {
               </div>
             </div>
 
-            {/* Right Architectural Chamber Composition */}
-            <div className="lg:col-span-6">
+            {/* Right Architectural Chamber Composition & Screenshot 3 YouTube Video Placement */}
+            <div className="lg:col-span-6 space-y-4">
+              {/* Embedded YouTube Video in the specific red-marked area of Screenshot 3 */}
+              {content.aboutYoutubeVideo?.enabled !== false &&
+                content.aboutYoutubeVideo?.url &&
+                (() => {
+                  const ytid =
+                    content.aboutYoutubeVideo.url.match(
+                      /(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*)/
+                    )?.[1] || '';
+                  if (!ytid) return null;
+                  return (
+                    <div className="rounded-xl overflow-hidden border-2 border-champagne-500/50 shadow-xl bg-midnight-950">
+                      <div className="relative aspect-video">
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${ytid}`}
+                          title={
+                            content.aboutYoutubeVideo.title ||
+                            'TaxVat LawAid — Chamber Overview'
+                          }
+                          className="absolute inset-0 w-full h-full"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      </div>
+                      {(content.aboutYoutubeVideo.title ||
+                        content.aboutYoutubeVideo.description) && (
+                        <div className="px-4 py-2.5 bg-midnight-900 text-white flex items-center justify-between text-xs border-t border-navy-800">
+                          <span className="font-semibold text-champagne-300 line-clamp-1">
+                            {content.aboutYoutubeVideo.title ||
+                              'TaxVat LawAid — Official Chamber Video'}
+                          </span>
+                          <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider shrink-0 ml-2">
+                            Chamber Overview
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
               <div className="relative">
                 <div className="rounded-lg overflow-hidden border border-ivory-300 shadow-xl shadow-midnight-900/10 bg-white">
                   <div className="aspect-[4/3] overflow-hidden">

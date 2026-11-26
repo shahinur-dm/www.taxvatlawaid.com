@@ -75,6 +75,11 @@ export function SiteFooter({ content, services }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/#team" className="hover:text-white transition-colors">
+                  Our Lawyers &amp; Team
+                </Link>
+              </li>
+              <li>
                 <Link href="/services" className="hover:text-white transition-colors">
                   Our Services
                 </Link>
@@ -82,6 +87,11 @@ export function SiteFooter({ content, services }: SiteFooterProps) {
               <li>
                 <Link href="/#process" className="hover:text-white transition-colors">
                   Client Process
+                </Link>
+              </li>
+              <li>
+                <Link href="/#gallery" className="hover:text-white transition-colors">
+                  Chamber Gallery
                 </Link>
               </li>
               <li>
