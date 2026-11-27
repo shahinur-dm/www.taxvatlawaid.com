@@ -140,9 +140,27 @@ export async function getPublicGalleryItems(
       query.category = category.trim();
     }
 
-    const items = await GalleryItem.find(query)
+    const rawItems: any[] = await GalleryItem.find(query)
       .sort({ displayOrder: 1, createdAt: -1 })
       .lean();
+
+    const items = rawItems.map((item) => {
+      let mediaUrl = item.mediaUrl;
+      let thumbnailUrl = item.thumbnailUrl;
+      if (item.type === 'photo' && item.mediaData) {
+        mediaUrl = `/api/gallery/media/${item._id}`;
+        thumbnailUrl = mediaUrl;
+      } else if (item.type === 'photo' && (!mediaUrl || mediaUrl.startsWith('/uploads/'))) {
+        mediaUrl = '/images/about-chamber.jpg';
+        thumbnailUrl = mediaUrl;
+      }
+      const { mediaData, ...rest } = item;
+      return {
+        ...rest,
+        mediaUrl: mediaUrl || '/images/about-chamber.jpg',
+        thumbnailUrl: thumbnailUrl || mediaUrl || '/images/about-chamber.jpg',
+      };
+    });
 
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
@@ -190,9 +208,27 @@ export async function getAdminGalleryItems(
     if (status === 'published') query.isPublished = true;
     else if (status === 'draft') query.isPublished = false;
 
-    const items = await GalleryItem.find(query)
+    const rawItems: any[] = await GalleryItem.find(query)
       .sort({ displayOrder: 1, createdAt: -1 })
       .lean();
+
+    const items = rawItems.map((item) => {
+      let mediaUrl = item.mediaUrl;
+      let thumbnailUrl = item.thumbnailUrl;
+      if (item.type === 'photo' && item.mediaData) {
+        mediaUrl = `/api/gallery/media/${item._id}`;
+        thumbnailUrl = mediaUrl;
+      } else if (item.type === 'photo' && (!mediaUrl || mediaUrl.startsWith('/uploads/'))) {
+        mediaUrl = '/images/about-chamber.jpg';
+        thumbnailUrl = mediaUrl;
+      }
+      const { mediaData, ...rest } = item;
+      return {
+        ...rest,
+        mediaUrl: mediaUrl || '/images/about-chamber.jpg',
+        thumbnailUrl: thumbnailUrl || mediaUrl || '/images/about-chamber.jpg',
+      };
+    });
 
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
@@ -343,6 +379,15 @@ export async function updateGalleryItem(
       } catch {
         // ignore disk save error on serverless
       }
+    } else {
+      delete data.mediaData;
+      delete data.mediaMimeType;
+      if (!data.mediaUrl && existing.mediaUrl) {
+        data.mediaUrl = existing.mediaUrl;
+      }
+      if (!data.thumbnailUrl && existing.thumbnailUrl) {
+        data.thumbnailUrl = existing.thumbnailUrl;
+      }
     }
 
     const updated = await GalleryItem.findByIdAndUpdate(id, { $set: data }, { new: true });
@@ -379,7 +424,7 @@ export async function getPublicGalleryMedia(
       }
     }
 
-    res.redirect(302, item?.mediaUrl || item?.thumbnailUrl || '/images/about-chamber.jpg');
+    res.redirect(302, item?.mediaUrl && !item.mediaUrl.startsWith('/uploads/') ? item.mediaUrl : '/images/about-chamber.jpg');
   } catch (err) {
     next(err);
   }

@@ -244,9 +244,23 @@ export async function getPublicTeamMembers(
       await TeamMember.insertMany(INITIAL_TEAM_MEMBERS);
     }
 
-    const members = await TeamMember.find({ isPublished: true })
+    const rawMembers: any[] = await TeamMember.find({ isPublished: true })
       .sort({ displayOrder: 1, createdAt: 1 })
       .lean();
+
+    const members = rawMembers.map((member, idx) => {
+      let photo = member.profilePhoto;
+      if (member.photoData) {
+        photo = `/api/team/photo/${member._id}`;
+      } else if (!photo || photo.startsWith('/uploads/')) {
+        photo = `/images/lawyer-${(idx % 5) + 1}.png`;
+      }
+      const { photoData, ...rest } = member;
+      return {
+        ...rest,
+        profilePhoto: photo,
+      };
+    });
 
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
@@ -265,7 +279,7 @@ export async function getPublicTeamMemberBySlug(
 ): Promise<void> {
   try {
     const slugStr = String(req.params.slug || '').toLowerCase();
-    let member = await TeamMember.findOne({ slug: slugStr, isPublished: true }).lean();
+    let member: any = await TeamMember.findOne({ slug: slugStr, isPublished: true }).lean();
 
     if (!member) {
       // Try seeding if empty
@@ -280,10 +294,19 @@ export async function getPublicTeamMemberBySlug(
       return next(new AppError('Lawyer / Team Member portfolio not found.', 404));
     }
 
+    let photo = member.profilePhoto;
+    if (member.photoData) {
+      photo = `/api/team/photo/${member._id}`;
+    } else if (!photo || photo.startsWith('/uploads/')) {
+      photo = `/images/lawyer-1.png`;
+    }
+    const { photoData, ...cleanMember } = member;
+    cleanMember.profilePhoto = photo;
+
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
-      data: member,
+      data: cleanMember,
     });
   } catch (err) {
     next(err);
@@ -317,10 +340,25 @@ export async function getAdminTeamMembers(
     if (status === 'published') query.isPublished = true;
     else if (status === 'draft') query.isPublished = false;
 
-    const members = await TeamMember.find(query)
+    const rawMembers: any[] = await TeamMember.find(query)
       .sort({ displayOrder: 1, createdAt: 1 })
       .lean();
 
+    const members = rawMembers.map((member, idx) => {
+      let photo = member.profilePhoto;
+      if (member.photoData) {
+        photo = `/api/team/photo/${member._id}`;
+      } else if (!photo || photo.startsWith('/uploads/')) {
+        photo = `/images/lawyer-${(idx % 5) + 1}.png`;
+      }
+      const { photoData, ...rest } = member;
+      return {
+        ...rest,
+        profilePhoto: photo,
+      };
+    });
+
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: members,
@@ -458,6 +496,12 @@ export async function updateTeamMember(
       try {
         saveBase64Image(data.photoData, `lawyer-${existing.slug}`);
       } catch {}
+    } else {
+      delete data.photoData;
+      delete data.photoMimeType;
+      if (!data.profilePhoto && existing.profilePhoto) {
+        data.profilePhoto = existing.profilePhoto;
+      }
     }
 
     const parseArray = (val: unknown): string[] => {
@@ -515,7 +559,11 @@ export async function getPublicTeamMemberPhoto(
       }
     }
 
-    res.redirect(302, member?.profilePhoto || '/images/counsel-desk.jpg');
+    const fallback =
+      member?.profilePhoto && !member.profilePhoto.startsWith('/uploads/')
+        ? member.profilePhoto
+        : '/images/lawyer-1.png';
+    res.redirect(302, fallback);
   } catch (err) {
     next(err);
   }

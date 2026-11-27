@@ -606,11 +606,11 @@ export default function AdminGalleryPage() {
                 {formData.type === 'photo' ? (
                   <div className="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                      Photo Upload / File
+                      Photo Upload from Computer
                     </label>
                     <div className="flex flex-col sm:flex-row items-center gap-4">
                       {photoPreview && (
-                        <div className="w-24 h-20 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 flex-shrink-0">
+                        <div className="w-28 h-20 rounded-lg overflow-hidden border-2 border-slate-300 bg-slate-200 flex-shrink-0 shadow-sm">
                           <img
                             src={photoPreview}
                             alt="Preview"
@@ -618,10 +618,10 @@ export default function AdminGalleryPage() {
                           />
                         </div>
                       )}
-                      <div className="flex-1 space-y-2">
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0B1528] text-white rounded-lg text-xs font-medium cursor-pointer hover:bg-navy-900 transition">
-                          <Upload className="w-3.5 h-3.5 text-gold-400" />
-                          <span>Choose Image</span>
+                      <div className="flex-1 space-y-2 text-center sm:text-left">
+                        <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1528] text-white rounded-lg text-xs font-semibold cursor-pointer hover:bg-navy-900 shadow-sm transition">
+                          <Upload className="w-4 h-4 text-gold-400" />
+                          <span>Choose Photo from Computer</span>
                           <input
                             type="file"
                             accept="image/*"
@@ -629,20 +629,14 @@ export default function AdminGalleryPage() {
                             className="hidden"
                           />
                         </label>
-                        <input
-                          type="text"
-                          placeholder="Or enter image URL path (/images/...)"
-                          value={formData.mediaUrl}
-                          onChange={(e) => {
-                            setFormData((p) => ({
-                              ...p,
-                              mediaUrl: e.target.value,
-                              thumbnailUrl: e.target.value,
-                            }));
-                            setPhotoPreview(e.target.value);
-                          }}
-                          className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs"
-                        />
+                        {photoPreview && (
+                          <p className="text-xs text-emerald-600 font-medium">
+                            ✓ Photo loaded (Click Save below to publish to live website)
+                          </p>
+                        )}
+                        <p className="text-[11px] text-slate-500">
+                          Supports PNG, JPG, JPEG, and WebP (Up to 8MB)
+                        </p>
                       </div>
                     </div>
                   </div>

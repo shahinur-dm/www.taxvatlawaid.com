@@ -515,12 +515,12 @@ export default function AdminTeamPage() {
                       Lawyer Portrait Photo
                     </label>
                     <p className="text-xs text-slate-500">
-                      Upload a clean, high-resolution portrait. Square or 1:1 ratio with professional attire recommended.
+                      Upload a clean, high-resolution portrait directly from your computer. Square or 1:1 ratio with professional attire recommended.
                     </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-1 justify-center sm:justify-start">
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0B1528] hover:bg-navy-900 text-white rounded-lg text-xs font-medium cursor-pointer shadow-sm transition">
+                    <div className="flex flex-wrap items-center gap-3 pt-1 justify-center sm:justify-start">
+                      <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0B1528] hover:bg-navy-900 text-white rounded-lg text-xs font-semibold cursor-pointer shadow-sm transition">
                         <Upload className="w-3.5 h-3.5 text-gold-400" />
-                        <span>Upload Photo</span>
+                        <span>Choose Photo from Computer</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -529,16 +529,11 @@ export default function AdminTeamPage() {
                         />
                       </label>
 
-                      <input
-                        type="text"
-                        placeholder="Or enter image URL path (/images/...)"
-                        value={formData.profilePhoto}
-                        onChange={(e) => {
-                          setFormData((p) => ({ ...p, profilePhoto: e.target.value }));
-                          setPhotoPreview(e.target.value);
-                        }}
-                        className="px-3 py-1.5 border border-slate-300 rounded-lg text-xs flex-1 min-w-[200px]"
-                      />
+                      {photoPreview && (
+                        <span className="text-xs text-emerald-600 font-medium">
+                          ✓ Photo loaded &amp; ready
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>

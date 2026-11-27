@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { ArrowRight, ImageIcon, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowRight, ImageIcon, Loader2, Plus, Save, Trash2, Upload } from 'lucide-react';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { api, extractErrorMessage } from '@/lib/api';
 import { FALLBACK_CONTENT } from '@/lib/defaults';
@@ -13,6 +13,7 @@ export default function AdminContentPage() {
   const [content, setContent] = useState<WebsiteContentData>(FALLBACK_CONTENT);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [counselPhotoPreview, setCounselPhotoPreview] = useState<string>('');
 
   useEffect(() => {
     async function load() {
@@ -30,10 +31,54 @@ export default function AdminContentPage() {
     load();
   }, []);
 
+  const handleCounselImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file (PNG, JPG, WebP).');
+      return;
+    }
+
+    if (file.size > 8 * 1024 * 1024) {
+      toast.error('Image size must be under 8MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const b64 = event.target?.result as string;
+      setCounselPhotoPreview(b64);
+      setContent((prev) => ({
+        ...prev,
+        images: {
+          ...(prev.images || {}),
+          counselProfile: b64,
+        },
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
+      const updatedImages = { ...(content.images || {}) };
+      if (counselPhotoPreview && counselPhotoPreview.startsWith('data:image/')) {
+        try {
+          const imgRes = await api.post<{ success: boolean; url: string }>('/site-images/upload', {
+            sectionKey: 'counselProfile',
+            imageBase64: counselPhotoPreview,
+          });
+          if (imgRes.data?.url) {
+            updatedImages.counselProfile = imgRes.data.url;
+          }
+        } catch {
+          // ignore upload error, fall back to payload images
+        }
+      }
+
       const payload = {
         brandName: content.brandName,
         brandTagline: content.brandTagline,
@@ -51,7 +96,6 @@ export default function AdminContentPage() {
         aboutHeading: content.aboutHeading,
         aboutDescription: content.aboutDescription,
         aboutVision: content.aboutVision,
-        aboutYoutubeVideo: content.aboutYoutubeVideo,
         contactPhone: content.contactPhone,
         contactWhatsapp: content.contactWhatsapp,
         contactEmail: content.contactEmail,
@@ -61,6 +105,7 @@ export default function AdminContentPage() {
         footerDisclaimer: content.footerDisclaimer,
         copyrightText: content.copyrightText,
         socialLinks: content.socialLinks,
+        images: updatedImages,
         faqs: content.faqs.filter((f) => f.question.trim() && f.answer.trim()),
       };
 
@@ -70,7 +115,8 @@ export default function AdminContentPage() {
         data: WebsiteContentData;
       }>('/admin/content', payload);
       setContent({ ...FALLBACK_CONTENT, ...res.data.data });
-      toast.success('Website content saved and published!');
+      setCounselPhotoPreview('');
+      toast.success('Website content and lawyer image saved successfully!');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to save website content.'));
     } finally {
@@ -215,137 +261,50 @@ export default function AdminContentPage() {
               />
             </div>
 
-            {/* Embedded About YouTube Video (Screenshot 3 Placement) */}
-            <div className="mt-4 p-4 rounded-xl border border-red-200 bg-red-50/30 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block animate-pulse" />
-                    About Section Embedded YouTube Video (Screenshot 3)
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Embeds a responsive legal practice video directly above the atrium chamber photograph
-                  </p>
-                </div>
-                <label className="relative inline-flex items-center cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={content.aboutYoutubeVideo?.enabled !== false}
-                    onChange={(e) =>
-                      setContent({
-                        ...content,
-                        aboutYoutubeVideo: {
-                          enabled: e.target.checked,
-                          url: content.aboutYoutubeVideo?.url || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                          title: content.aboutYoutubeVideo?.title || 'TaxVat LawAid — Chamber Overview',
-                          description:
-                            content.aboutYoutubeVideo?.description ||
-                            'Dedicated statutory counsel and corporate dispute representation at Eastern Mansion, Dhaka.',
-                        },
-                      })
-                    }
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600"></div>
-                  <span className="ml-2 text-xs font-semibold text-slate-700">
-                    {content.aboutYoutubeVideo?.enabled !== false ? 'Enabled' : 'Disabled'}
-                  </span>
-                </label>
+            {/* Our Lawyer / Lead Counsel Chamber Photo Management */}
+            <div className="mt-4 p-5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-gold-500" />
+                  Our Lawyer &amp; Lead Counsel Chamber Image
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Portrait and chamber work environment photography displayed in the Lead Counsel section on the homepage
+                </p>
               </div>
 
-              {content.aboutYoutubeVideo?.enabled !== false && (
-                <div className="space-y-3 pt-2">
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                      YouTube Video URL
-                    </label>
-                    <input
-                      type="url"
-                      value={content.aboutYoutubeVideo?.url || ''}
-                      onChange={(e) =>
-                        setContent({
-                          ...content,
-                          aboutYoutubeVideo: {
-                            enabled: true,
-                            url: e.target.value,
-                            title: content.aboutYoutubeVideo?.title || 'TaxVat LawAid — Chamber Overview',
-                            description: content.aboutYoutubeVideo?.description || '',
-                          },
-                        })
-                      }
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                        Video Badge / Title
-                      </label>
-                      <input
-                        type="text"
-                        value={content.aboutYoutubeVideo?.title || ''}
-                        onChange={(e) =>
-                          setContent({
-                            ...content,
-                            aboutYoutubeVideo: {
-                              enabled: content.aboutYoutubeVideo?.enabled !== false,
-                              url: content.aboutYoutubeVideo?.url || '',
-                              title: e.target.value,
-                              description: content.aboutYoutubeVideo?.description || '',
-                            },
-                          })
-                        }
-                        placeholder="TaxVat LawAid — Practice Video"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                        Video Description / Caption
-                      </label>
-                      <input
-                        type="text"
-                        value={content.aboutYoutubeVideo?.description || ''}
-                        onChange={(e) =>
-                          setContent({
-                            ...content,
-                            aboutYoutubeVideo: {
-                              enabled: content.aboutYoutubeVideo?.enabled !== false,
-                              url: content.aboutYoutubeVideo?.url || '',
-                              title: content.aboutYoutubeVideo?.title || '',
-                              description: e.target.value,
-                            },
-                          })
-                        }
-                        placeholder="Chamber consultation desk and litigation overview"
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  {/* YouTube Live Embed Preview */}
-                  {content.aboutYoutubeVideo?.url && (
-                    <div className="mt-2">
-                      <span className="text-[11px] font-bold uppercase text-slate-500 block mb-1">
-                        Live Embed Preview
-                      </span>
-                      <div className="aspect-video max-w-md rounded-xl overflow-hidden shadow border border-slate-200 bg-black">
-                        <iframe
-                          src={`https://www.youtube-nocookie.com/embed/${
-                            content.aboutYoutubeVideo.url.match(/(?:youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*)/)?.[1] || ''
-                          }`}
-                          title="About YouTube Video Preview"
-                          className="w-full h-full"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      </div>
-                    </div>
-                  )}
+              <div className="flex flex-col sm:flex-row items-center gap-5 pt-1">
+                <div className="w-28 h-36 sm:w-32 sm:h-40 rounded-xl overflow-hidden border-2 border-slate-300 shadow-md bg-midnight-950 flex-shrink-0 relative">
+                  <img
+                    src={counselPhotoPreview || content.images?.counselProfile || '/images/counsel-desk.jpg'}
+                    alt="Lawyer Counsel Portrait"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-              )}
+
+                <div className="flex-1 space-y-3 text-center sm:text-left">
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    Upload an executive chamber photograph or formal lawyer portrait directly from your computer (Recommended: 800x1000px, 3:4 aspect ratio, PNG, JPG or WebP).
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 justify-center sm:justify-start">
+                    <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#0B1528] hover:bg-navy-900 text-white rounded-lg text-xs font-semibold cursor-pointer shadow transition">
+                      <Upload className="w-4 h-4 text-gold-400" />
+                      <span>Upload Image from Computer</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCounselImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    {counselPhotoPreview && (
+                      <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                        ✓ New image selected (Click Save Changes below)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
