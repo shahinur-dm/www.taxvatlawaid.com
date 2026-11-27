@@ -248,6 +248,7 @@ export async function getPublicTeamMembers(
       .sort({ displayOrder: 1, createdAt: 1 })
       .lean();
 
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: members,
@@ -279,6 +280,7 @@ export async function getPublicTeamMemberBySlug(
       return next(new AppError('Lawyer / Team Member portfolio not found.', 404));
     }
 
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: member,
@@ -371,8 +373,15 @@ export async function createTeamMember(
 
     // Image handling
     let profilePhoto = data.profilePhoto || '/images/counsel-desk.jpg';
+    let photoData = '';
+    let photoMimeType = 'image/jpeg';
     if (data.profilePhoto && data.profilePhoto.startsWith('data:image/')) {
-      profilePhoto = saveBase64Image(data.profilePhoto, `lawyer-${finalSlug}`);
+      photoData = data.profilePhoto;
+      const matches = data.profilePhoto.match(/^data:([a-zA-Z0-9/+.-]+);base64,/);
+      if (matches) photoMimeType = matches[1];
+      try {
+        saveBase64Image(data.profilePhoto, `lawyer-${finalSlug}`);
+      } catch {}
     }
 
     // Parse array fields if passed as comma-separated or JSON strings
@@ -390,7 +399,9 @@ export async function createTeamMember(
     const newMember = await TeamMember.create({
       ...data,
       slug: finalSlug,
-      profilePhoto,
+      profilePhoto: photoData ? `/api/team/photo/${finalSlug}?v=${Date.now()}` : profilePhoto,
+      photoData,
+      photoMimeType,
       practiceAreas: parseArray(data.practiceAreas),
       memberships: parseArray(data.memberships),
       achievements: parseArray(data.achievements),
@@ -398,6 +409,11 @@ export async function createTeamMember(
       isPublished: data.isPublished !== false,
       isFeatured: data.isFeatured !== false,
     });
+
+    if (photoData) {
+      newMember.profilePhoto = `/api/team/photo/${newMember._id}?v=${Date.now()}`;
+      await newMember.save();
+    }
 
     res.status(201).json({
       success: true,
@@ -435,7 +451,13 @@ export async function updateTeamMember(
 
     // Handle new base64 image
     if (data.profilePhoto && data.profilePhoto.startsWith('data:image/')) {
-      data.profilePhoto = saveBase64Image(data.profilePhoto, `lawyer-${existing.slug}`);
+      data.photoData = data.profilePhoto;
+      const matches = data.profilePhoto.match(/^data:([a-zA-Z0-9/+.-]+);base64,/);
+      data.photoMimeType = matches ? matches[1] : 'image/jpeg';
+      data.profilePhoto = `/api/team/photo/${id}?v=${Date.now()}`;
+      try {
+        saveBase64Image(data.photoData, `lawyer-${existing.slug}`);
+      } catch {}
     }
 
     const parseArray = (val: unknown): string[] => {
@@ -460,6 +482,40 @@ export async function updateTeamMember(
       message: 'Team member updated successfully.',
       data: updated,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getPublicTeamMemberPhoto(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const id = String(idParam || '');
+    let member: any = null;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+      member = await TeamMember.findById(id).lean();
+    }
+    if (!member) {
+      member = await TeamMember.findOne({ slug: id.toLowerCase() }).lean();
+    }
+
+    if (member?.photoData && typeof member.photoData === 'string' && member.photoData.startsWith('data:image/')) {
+      const matches = member.photoData.match(/^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/);
+      if (matches) {
+        const mime = matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        res.setHeader('Content-Type', mime);
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        res.status(200).send(buffer);
+        return;
+      }
+    }
+
+    res.redirect(302, member?.profilePhoto || '/images/counsel-desk.jpg');
   } catch (err) {
     next(err);
   }

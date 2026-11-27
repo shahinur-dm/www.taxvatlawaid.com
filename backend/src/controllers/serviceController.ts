@@ -18,6 +18,7 @@ export async function getPublicServices(
     const services = await Service.find({ isActive: true })
       .sort({ displayOrder: 1, createdAt: 1 })
       .lean();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: services,

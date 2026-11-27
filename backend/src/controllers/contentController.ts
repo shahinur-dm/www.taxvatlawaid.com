@@ -16,6 +16,7 @@ export async function getPublicContent(
 ): Promise<void> {
   try {
     const content = await getOrCreateContent();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: content,

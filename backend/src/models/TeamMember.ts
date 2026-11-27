@@ -5,6 +5,8 @@ export interface ITeamMember extends Document {
   slug: string;
   designation: string;
   profilePhoto: string;
+  photoData?: string;
+  photoMimeType?: string;
   professionalQualifications: string;
   academicQualifications: string;
   shortDescription: string;
@@ -54,6 +56,14 @@ const teamMemberSchema = new Schema<ITeamMember>(
       required: true,
       trim: true,
       default: '/images/counsel-desk.jpg',
+    },
+    photoData: {
+      type: String,
+      default: '',
+    },
+    photoMimeType: {
+      type: String,
+      default: 'image/jpeg',
     },
     professionalQualifications: {
       type: String,

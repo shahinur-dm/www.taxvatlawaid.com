@@ -144,6 +144,7 @@ export async function getPublicGalleryItems(
       .sort({ displayOrder: 1, createdAt: -1 })
       .lean();
 
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: items,
@@ -193,6 +194,7 @@ export async function getAdminGalleryItems(
       .sort({ displayOrder: 1, createdAt: -1 })
       .lean();
 
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: items,
@@ -236,6 +238,8 @@ export async function createGalleryItem(
     let mediaUrl = data.mediaUrl || '';
     let thumbnailUrl = data.thumbnailUrl || '';
     let youtubeUrl = data.youtubeUrl || '';
+    let mediaData = '';
+    let mediaMimeType = '';
 
     if (type === 'video') {
       if (!youtubeUrl && mediaUrl) {
@@ -248,12 +252,22 @@ export async function createGalleryItem(
       mediaUrl = youtubeUrl;
     } else {
       // Photo type
-      if (data.mediaUrl && data.mediaUrl.startsWith('data:image/')) {
-        mediaUrl = saveBase64Image(data.mediaUrl, 'gallery-photo');
-        thumbnailUrl = mediaUrl;
-      } else if (data.thumbnailUrl && data.thumbnailUrl.startsWith('data:image/')) {
-        thumbnailUrl = saveBase64Image(data.thumbnailUrl, 'gallery-thumb');
-        if (!mediaUrl) mediaUrl = thumbnailUrl;
+      const incomingPhoto = (data.mediaUrl && data.mediaUrl.startsWith('data:image/'))
+        ? data.mediaUrl
+        : (data.thumbnailUrl && data.thumbnailUrl.startsWith('data:image/'))
+        ? data.thumbnailUrl
+        : '';
+
+      if (incomingPhoto) {
+        mediaData = incomingPhoto;
+        const matches = incomingPhoto.match(/^data:([a-zA-Z0-9/+.-]+);base64,/);
+        mediaMimeType = matches ? matches[1] : 'image/jpeg';
+        try {
+          mediaUrl = saveBase64Image(incomingPhoto, 'gallery-photo');
+          thumbnailUrl = mediaUrl;
+        } catch {
+          // ignore disk save failure on serverless
+        }
       }
     }
 
@@ -263,11 +277,19 @@ export async function createGalleryItem(
       mediaUrl,
       thumbnailUrl: thumbnailUrl || mediaUrl,
       youtubeUrl,
+      mediaData,
+      mediaMimeType,
       caption: data.caption ? data.caption.trim() : '',
       category: data.category ? data.category.trim() : 'Chamber & Practice',
       displayOrder: typeof data.displayOrder === 'number' ? data.displayOrder : 0,
       isPublished: data.isPublished !== false,
     });
+
+    if (type === 'photo' && mediaData) {
+      newItem.mediaUrl = `/api/gallery/media/${newItem._id}?v=${Date.now()}`;
+      newItem.thumbnailUrl = newItem.mediaUrl;
+      await newItem.save();
+    }
 
     res.status(201).json({
       success: true,
@@ -304,13 +326,23 @@ export async function updateGalleryItem(
     }
 
     // Handle uploaded photo
-    if (data.mediaUrl && data.mediaUrl.startsWith('data:image/')) {
-      data.mediaUrl = saveBase64Image(data.mediaUrl, 'gallery-photo');
-      if (!data.thumbnailUrl || data.thumbnailUrl.startsWith('data:image/')) {
-        data.thumbnailUrl = data.mediaUrl;
+    const incomingPhoto = (data.mediaUrl && data.mediaUrl.startsWith('data:image/'))
+      ? data.mediaUrl
+      : (data.thumbnailUrl && data.thumbnailUrl.startsWith('data:image/'))
+      ? data.thumbnailUrl
+      : '';
+
+    if (incomingPhoto) {
+      data.mediaData = incomingPhoto;
+      const matches = incomingPhoto.match(/^data:([a-zA-Z0-9/+.-]+);base64,/);
+      data.mediaMimeType = matches ? matches[1] : 'image/jpeg';
+      data.mediaUrl = `/api/gallery/media/${id}?v=${Date.now()}`;
+      data.thumbnailUrl = data.mediaUrl;
+      try {
+        saveBase64Image(incomingPhoto, 'gallery-photo');
+      } catch {
+        // ignore disk save error on serverless
       }
-    } else if (data.thumbnailUrl && data.thumbnailUrl.startsWith('data:image/')) {
-      data.thumbnailUrl = saveBase64Image(data.thumbnailUrl, 'gallery-thumb');
     }
 
     const updated = await GalleryItem.findByIdAndUpdate(id, { $set: data }, { new: true });
@@ -320,6 +352,34 @@ export async function updateGalleryItem(
       message: 'Gallery item updated successfully.',
       data: updated,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getPublicGalleryMedia(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const idParam = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const id = String(idParam || '');
+    const item: any = await GalleryItem.findById(id).lean();
+
+    if (item?.mediaData && typeof item.mediaData === 'string' && item.mediaData.startsWith('data:image/')) {
+      const matches = item.mediaData.match(/^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/);
+      if (matches) {
+        const mime = matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        res.setHeader('Content-Type', mime);
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        res.status(200).send(buffer);
+        return;
+      }
+    }
+
+    res.redirect(302, item?.mediaUrl || item?.thumbnailUrl || '/images/about-chamber.jpg');
   } catch (err) {
     next(err);
   }

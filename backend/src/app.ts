@@ -13,6 +13,7 @@ import authRoutes from './routes/authRoutes';
 import leadRoutes from './routes/leadRoutes';
 import publicRoutes from './routes/publicRoutes';
 import siteImageRoutes from './routes/siteImageRoutes';
+import { getUploadFile } from './controllers/siteImageController';
 
 export interface CreateAppOptions {
   ensureDb?: express.RequestHandler;
@@ -74,6 +75,8 @@ export function createApp(options?: CreateAppOptions) {
   app.use('/uploads', express.static(backendUploadDir));
   app.use('/api/uploads', express.static(frontendUploadDir));
   app.use('/api/uploads', express.static(backendUploadDir));
+  app.get('/uploads/:filename', getUploadFile);
+  app.get('/api/uploads/:filename', getUploadFile);
 
   app.get('/api/health', (_req, res) => {
     res.status(200).json({

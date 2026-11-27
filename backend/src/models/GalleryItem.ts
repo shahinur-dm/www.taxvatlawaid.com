@@ -6,6 +6,8 @@ export interface IGalleryItem extends Document {
   mediaUrl: string;
   thumbnailUrl?: string;
   youtubeUrl?: string;
+  mediaData?: string;
+  mediaMimeType?: string;
   caption?: string;
   category: string;
   displayOrder: number;
@@ -41,6 +43,14 @@ const galleryItemSchema = new Schema<IGalleryItem>(
       type: String,
       default: '',
       trim: true,
+    },
+    mediaData: {
+      type: String,
+      default: '',
+    },
+    mediaMimeType: {
+      type: String,
+      default: 'image/jpeg',
     },
     caption: {
       type: String,

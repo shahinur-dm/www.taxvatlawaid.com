@@ -2,6 +2,8 @@ import { Router } from 'express';
 import {
   getAdminSiteImages,
   getPublicSiteImages,
+  getSiteImageFile,
+  getUploadFile,
   resetSiteImage,
   uploadSiteImage,
 } from '../controllers/siteImageController';
@@ -11,8 +13,11 @@ import { uploadImageSchema } from '../validators/schemas';
 
 const router = Router();
 
-// Public read
+// Public endpoints
 router.get('/', getPublicSiteImages);
+router.get('/file/:sectionKey', getSiteImageFile);
+router.get('/raw/:sectionKey', getSiteImageFile);
+router.get('/uploads/:filename', getUploadFile);
 
 // Admin endpoints
 router.get('/admin', requireAuth, getAdminSiteImages);

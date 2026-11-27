@@ -218,6 +218,7 @@ export async function getAdminSiteImages(
     }
 
     const images = await SiteImage.find().sort({ category: 1, createdAt: 1 }).lean();
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.status(200).json({
       success: true,
       data: images,
@@ -271,11 +272,9 @@ export async function uploadSiteImage(
     const cleanSection = sectionKey.replace(/[^a-zA-Z0-9_-]/g, '');
     const timestamp = Date.now();
     const generatedFileName = `${cleanSection}-${timestamp}.${ext}`;
+    const mimeType = `image/${rawSubtype === 'jpg' ? 'jpeg' : rawSubtype}`;
 
-    // Target upload locations:
-    // 1. frontend/public/uploads
-    // 2. backend/public/uploads
-    // 3. landing page public/uploads (if present)
+    // Target upload locations (for local dev support):
     const frontendUploadDir = path.resolve(process.cwd(), '../frontend/public/uploads');
     const backendUploadDir = path.resolve(process.cwd(), 'public/uploads');
     const landingUploadDirs = [
@@ -297,19 +296,21 @@ export async function uploadSiteImage(
           fs.writeFileSync(targetFilePath, buffer);
         }
       } catch (err) {
-        console.warn(`Could not write to upload directory ${dir}:`, err);
+        // Ignored in serverless read-only filesystem
       }
     }
 
-    // Cache-busted URL
-    const relativeUrl = `/uploads/${generatedFileName}?v=${timestamp}`;
+    // Permanent, serverless-safe URL served directly from MongoDB Atlas!
+    const permanentUrl = `/api/site-images/file/${cleanSection}?v=${timestamp}`;
 
-    // Update SiteImage collection
+    // Update SiteImage collection with permanent Base64 image data in MongoDB
     const updatedImage = await SiteImage.findOneAndUpdate(
       { sectionKey },
       {
         $set: {
-          currentUrl: relativeUrl,
+          currentUrl: permanentUrl,
+          imageData: imageBase64,
+          mimeType,
           updatedAt: new Date(),
         },
       },
@@ -321,7 +322,7 @@ export async function uploadSiteImage(
       { key: 'default' },
       {
         $set: {
-          [`images.${sectionKey}`]: relativeUrl,
+          [`images.${sectionKey}`]: permanentUrl,
         },
       },
       { new: true, upsert: true }
@@ -331,7 +332,7 @@ export async function uploadSiteImage(
       success: true,
       message: 'Image uploaded and updated successfully.',
       data: updatedImage,
-      url: relativeUrl,
+      url: permanentUrl,
     });
   } catch (err) {
     next(err);
@@ -374,6 +375,88 @@ export async function resetSiteImage(
       message: 'Section image reset to default original.',
       data: updated,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getSiteImageFile(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const sectionKey = Array.isArray(req.params.sectionKey) ? req.params.sectionKey[0] : req.params.sectionKey;
+    const cleanKey = String(sectionKey || '').split('.')[0];
+    const image: any = await SiteImage.findOne({ sectionKey: cleanKey }).lean();
+
+    if (image?.imageData && typeof image.imageData === 'string' && image.imageData.startsWith('data:image/')) {
+      const matches = image.imageData.match(/^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/);
+      if (matches) {
+        const mime = matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        const etag = `"${cleanKey}-${image.updatedAt ? new Date(image.updatedAt).getTime() : '1'}"`;
+
+        const ifNoneMatch = req.headers['if-none-match'];
+        if (ifNoneMatch === etag) {
+          res.status(304).end();
+          return;
+        }
+
+        res.setHeader('Content-Type', mime);
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        res.setHeader('ETag', etag);
+        res.status(200).send(buffer);
+        return;
+      }
+    }
+
+    // Default image redirect if not customized
+    const defaultUrl = image?.defaultUrl || '/images/hero-chamber.jpg';
+    res.redirect(302, defaultUrl);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getUploadFile(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const filenameParam = Array.isArray(req.params.filename) ? req.params.filename[0] : req.params.filename;
+    const filename = String(filenameParam || '');
+
+    // Check local filesystem first if running with disk access
+    const frontendUploadDir = path.resolve(process.cwd(), '../frontend/public/uploads');
+    const backendUploadDir = path.resolve(process.cwd(), 'public/uploads');
+    for (const dir of [frontendUploadDir, backendUploadDir]) {
+      const filePath = path.join(dir, filename);
+      if (fs.existsSync(filePath)) {
+        res.sendFile(filePath);
+        return;
+      }
+    }
+
+    // Fallback: extract sectionKey prefix before dash (e.g. heroSection-1795...jpg -> heroSection)
+    const sectionKey = filename.split('-')[0].split('.')[0];
+    const image: any = await SiteImage.findOne({ sectionKey }).lean();
+    if (image?.imageData && typeof image.imageData === 'string' && image.imageData.startsWith('data:image/')) {
+      const matches = image.imageData.match(/^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/);
+      if (matches) {
+        const mime = matches[1];
+        const buffer = Buffer.from(matches[2], 'base64');
+        res.setHeader('Content-Type', mime);
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        res.status(200).send(buffer);
+        return;
+      }
+    }
+
+    // Default image redirect
+    const defaultUrl = image?.defaultUrl || '/images/hero-chamber.jpg';
+    res.redirect(302, defaultUrl);
   } catch (err) {
     next(err);
   }

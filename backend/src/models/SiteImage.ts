@@ -9,6 +9,8 @@ export interface ISiteImage extends Document {
   recommendedDimensions: string;
   defaultUrl: string;
   currentUrl: string;
+  imageData?: string;
+  mimeType?: string;
   updatedAt: Date;
   createdAt: Date;
 }
@@ -52,6 +54,14 @@ const siteImageSchema = new Schema<ISiteImage>(
     currentUrl: {
       type: String,
       required: true,
+    },
+    imageData: {
+      type: String,
+      default: '',
+    },
+    mimeType: {
+      type: String,
+      default: 'image/jpeg',
     },
   },
   {

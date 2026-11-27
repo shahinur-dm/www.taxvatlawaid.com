@@ -1,11 +1,15 @@
 import { Router } from 'express';
 import { getPublicArticleBySlug, getPublicArticles } from '../controllers/articleController';
 import { getPublicContent } from '../controllers/contentController';
-import { getPublicGalleryItems } from '../controllers/galleryController';
+import { getPublicGalleryItems, getPublicGalleryMedia } from '../controllers/galleryController';
 import { createInquiry } from '../controllers/inquiryController';
 import { getPublicServices } from '../controllers/serviceController';
 import { getPublicSettings } from '../controllers/settingsController';
-import { getPublicTeamMemberBySlug, getPublicTeamMembers } from '../controllers/teamController';
+import {
+  getPublicTeamMemberBySlug,
+  getPublicTeamMemberPhoto,
+  getPublicTeamMembers,
+} from '../controllers/teamController';
 import { bookingLimiter } from '../middleware/rateLimiter';
 import { validateBody } from '../middleware/validate';
 import { getAvailableSlotsForDate } from '../services/slotService';
@@ -19,8 +23,10 @@ router.get('/content', getPublicContent);
 router.get('/articles', getPublicArticles);
 router.get('/articles/:slug', getPublicArticleBySlug);
 router.get('/team', getPublicTeamMembers);
+router.get('/team/photo/:id', getPublicTeamMemberPhoto);
 router.get('/team/:slug', getPublicTeamMemberBySlug);
 router.get('/gallery', getPublicGalleryItems);
+router.get('/gallery/media/:id', getPublicGalleryMedia);
 router.post('/inquiries', bookingLimiter, validateBody(createInquirySchema), createInquiry);
 
 // Direct compatibility endpoint for Landing Page availability picker

@@ -15,7 +15,47 @@ import {
 } from '@/types';
 
 function getBackendUrl(): string {
-  return (process.env.BACKEND_INTERNAL_URL || 'http://localhost:5000').replace(/\/+$/, '');
+  if (process.env.BACKEND_INTERNAL_URL) {
+    return process.env.BACKEND_INTERNAL_URL.replace(/\/+$/, '');
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`.replace(/\/+$/, '');
+  }
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, '');
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}`.replace(/\/+$/, '');
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return 'https://taxvatlawaid.com';
+  }
+  return 'http://localhost:5000';
+}
+
+function deepMergeContent(
+  fallback: WebsiteContentData,
+  incoming?: Partial<WebsiteContentData> | null
+): WebsiteContentData {
+  if (!incoming) return fallback;
+  return {
+    ...fallback,
+    ...incoming,
+    images: {
+      ...(fallback.images || {}),
+      ...(incoming.images || {}),
+    },
+    socialLinks: {
+      ...(fallback.socialLinks || {}),
+      ...(incoming.socialLinks || {}),
+    },
+    aboutYoutubeVideo: {
+      enabled: Boolean(incoming.aboutYoutubeVideo?.enabled ?? fallback.aboutYoutubeVideo?.enabled),
+      url: incoming.aboutYoutubeVideo?.url ?? fallback.aboutYoutubeVideo?.url ?? '',
+      title: incoming.aboutYoutubeVideo?.title ?? fallback.aboutYoutubeVideo?.title ?? '',
+      description: incoming.aboutYoutubeVideo?.description ?? fallback.aboutYoutubeVideo?.description ?? '',
+    },
+  };
 }
 
 export async function fetchPublicSiteData(): Promise<{
@@ -46,7 +86,7 @@ export async function fetchPublicSiteData(): Promise<{
     const galleryJson = galleryRes.ok ? await galleryRes.json() : null;
 
     return {
-      content: contentJson?.data ? { ...FALLBACK_CONTENT, ...contentJson.data } : FALLBACK_CONTENT,
+      content: deepMergeContent(FALLBACK_CONTENT, contentJson?.data),
       settings: settingsJson?.data
         ? { ...FALLBACK_SETTINGS, ...settingsJson.data }
         : FALLBACK_SETTINGS,
@@ -64,7 +104,8 @@ export async function fetchPublicSiteData(): Promise<{
           ? galleryJson.data
           : FALLBACK_GALLERY_ITEMS,
     };
-  } catch {
+  } catch (error) {
+    console.error('[SSR fetchPublicSiteData] Error fetching public data from', backendUrl, error);
     return {
       content: FALLBACK_CONTENT,
       settings: FALLBACK_SETTINGS,
