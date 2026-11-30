@@ -2,9 +2,11 @@ import React from 'react';
 import Link from 'next/link';
 import { Calendar, CheckCircle2, MessageCircle, Phone } from 'lucide-react';
 import { WebsiteContentData } from '@/types';
+import { ImageReveal } from './ImageReveal';
 import { RevealOnScroll } from './RevealOnScroll';
 import { SubtleParallax } from './SubtleParallax';
 import { TaxAidBrand } from './TaxAidBrand';
+import { TextMaskReveal } from './TextMaskReveal';
 
 interface LeadCounselCardProps {
   content: WebsiteContentData;
@@ -25,35 +27,37 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
     <section className="py-16 sm:py-24 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          {/* Editorial Architectural Chamber Visual with Parallax Depth */}
+          {/* Editorial Architectural Chamber Visual with Parallax Depth & Smooth Image Reveal */}
           <div className="lg:col-span-5">
             <RevealOnScroll delayMs={80} direction="up" durationMs={800}>
               <SubtleParallax speed={0.04}>
                 <div className="relative rounded-lg overflow-hidden bg-midnight-900 shadow-2xl shadow-midnight-900/15 border border-ivory-300 group">
-                  <div className="aspect-[3/4] relative overflow-hidden">
-                    <img
-                      src={content.images?.counselProfile || '/images/counsel-desk.jpg'}
-                      alt={`${content.leadCounselName} - Chamber Briefs & Desk`}
-                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.04]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-midnight-950/90 via-midnight-950/20 to-transparent"
-                    />
-                    <div className="absolute bottom-0 inset-x-0 p-6 text-white">
-                      <div className="flex items-center gap-2 text-champagne-300 text-[11px] font-semibold uppercase tracking-[0.18em] mb-1.5">
-                        <span className="h-px w-6 bg-champagne-400" />
-                        <span>Chamber Leadership</span>
-                      </div>
-                      <div className="font-serif text-xl font-semibold text-white">
-                        {content.leadCounselName}
-                      </div>
-                      <div className="text-xs text-ivory-200/85 mt-0.5 flex items-center gap-1.5">
-                        <span>{content.leadCounselTitle} ·</span>
-                        <TaxAidBrand darkBg={true} />
+                  <ImageReveal delayMs={100} durationMs={1100} className="aspect-[3/4]">
+                    <div className="relative w-full h-full">
+                      <img
+                        src={content.images?.counselProfile || '/images/counsel-desk.jpg'}
+                        alt={`${content.leadCounselName} - Chamber Briefs & Desk`}
+                        className="h-full w-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.04]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-midnight-950/90 via-midnight-950/20 to-transparent"
+                      />
+                      <div className="absolute bottom-0 inset-x-0 p-6 text-white">
+                        <div className="flex items-center gap-2 text-champagne-300 text-[11px] font-semibold uppercase tracking-[0.18em] mb-1.5">
+                          <span className="h-px w-6 bg-champagne-400" />
+                          <span>Chamber Leadership</span>
+                        </div>
+                        <div className="font-serif text-xl font-semibold text-white">
+                          {content.leadCounselName}
+                        </div>
+                        <div className="text-xs text-ivory-200/85 mt-0.5 flex items-center gap-1.5">
+                          <span>{content.leadCounselTitle} ·</span>
+                          <TaxAidBrand darkBg={true} />
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </ImageReveal>
                 </div>
               </SubtleParallax>
             </RevealOnScroll>
@@ -68,9 +72,14 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
                   <span>Lead Counsel &amp; Proprietor</span>
                 </div>
 
-                <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-midnight-900 tracking-tight leading-tight">
+                <TextMaskReveal
+                  delayMs={120}
+                  durationMs={900}
+                  as="h2"
+                  className="font-serif text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold text-midnight-900 tracking-tight leading-tight"
+                >
                   {content.leadCounselName}
-                </h2>
+                </TextMaskReveal>
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:text-base">
                   <span className="font-semibold text-charcoal-800">
@@ -84,7 +93,7 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
               </div>
             </RevealOnScroll>
 
-            <RevealOnScroll delayMs={120} direction="up">
+            <RevealOnScroll delayMs={150} direction="up">
               <div className="p-4 rounded-lg bg-ivory-100 border border-ivory-300">
                 <div className="text-xs font-bold uppercase tracking-[0.14em] text-midnight-900 mb-1">
                   Core Practice Specialisation
@@ -98,7 +107,7 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
             {/* Focus Mandates with Staggered Sequence */}
             <div className="space-y-2.5 pt-1">
               {focusMandates.map((item, idx) => (
-                <RevealOnScroll key={item} delayMs={140 + idx * 40} direction="up">
+                <RevealOnScroll key={item} delayMs={160 + idx * 40} direction="up">
                   <div className="card-hover-lift flex items-start gap-3 p-3 rounded bg-ivory-50 border border-ivory-200 text-xs sm:text-[13.5px] text-charcoal-800 hover:border-champagne-400 transition-all">
                     <CheckCircle2 className="h-4 w-4 text-champagne-600 shrink-0 mt-0.5" />
                     <span>{item}</span>

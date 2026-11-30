@@ -2,8 +2,10 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { WebsiteContentData } from '@/types';
+import { ImageReveal } from './ImageReveal';
 import { RevealOnScroll } from './RevealOnScroll';
 import { SubtleParallax } from './SubtleParallax';
+import { TextMaskReveal } from './TextMaskReveal';
 
 interface AboutFirmSectionProps {
   content: WebsiteContentData;
@@ -23,13 +25,18 @@ export function AboutFirmSection({ content }: AboutFirmSectionProps) {
               </div>
             </RevealOnScroll>
 
-            <RevealOnScroll delayMs={100} direction="up">
-              <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-midnight-900 tracking-tight leading-[1.14]">
+            <div>
+              <TextMaskReveal
+                delayMs={100}
+                durationMs={900}
+                as="h2"
+                className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-midnight-900 tracking-tight leading-[1.14]"
+              >
                 {content.aboutHeading}
-              </h2>
-            </RevealOnScroll>
+              </TextMaskReveal>
+            </div>
 
-            <RevealOnScroll delayMs={150} direction="up">
+            <RevealOnScroll delayMs={160} direction="up">
               <p className="text-charcoal-600 text-base sm:text-[17px] leading-relaxed">
                 {content.aboutDescription}
               </p>
@@ -71,17 +78,17 @@ export function AboutFirmSection({ content }: AboutFirmSectionProps) {
 
           {/* Right Architectural Chamber Composition with Subtle Parallax & Image Motion */}
           <div className="lg:col-span-6">
-            <RevealOnScroll delayMs={150} direction="up" durationMs={800}>
+            <RevealOnScroll delayMs={120} direction="up" durationMs={800}>
               <div className="relative">
                 <SubtleParallax speed={0.04}>
                   <div className="rounded-lg overflow-hidden border border-ivory-300 shadow-xl shadow-midnight-900/10 bg-white group">
-                    <div className="aspect-[4/3] overflow-hidden">
+                    <ImageReveal delayMs={150} durationMs={1100} className="aspect-[4/3]">
                       <img
                         src={content.images?.aboutSection || '/images/about-chamber.jpg'}
                         alt="Architectural Corporate Law Atrium"
                         className="h-full w-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
                       />
-                    </div>
+                    </ImageReveal>
                   </div>
                 </SubtleParallax>
 
