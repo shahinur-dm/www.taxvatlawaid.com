@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { ServiceCategory, ServiceItem } from '@/types';
+import { GlassServiceCard } from './GlassServiceCard';
 import { RevealOnScroll } from './RevealOnScroll';
 
 interface PracticeAreasSectionProps {
@@ -100,64 +101,12 @@ export function PracticeAreasSection({
 
             return (
               <RevealOnScroll key={svc._id || svc.slug} delayMs={(idx % 3) * 90} direction="up">
-                <article className="card-hover-lift h-full bg-white rounded-lg border border-ivory-300 hover:border-champagne-500 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-midnight-900/10 transition-all duration-300 flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-start justify-between gap-4 mb-6">
-                      <div className="h-11 w-11 rounded bg-midnight-900 text-champagne-400 flex items-center justify-center shrink-0 group-hover:bg-champagne-500 group-hover:text-midnight-950 transition-colors">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="font-serif text-2xl font-semibold text-champagne-500/80 tabular-nums">
-                        0{idx + 1}
-                      </span>
-                    </div>
-
-                    <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-champagne-700 mb-2">
-                      {svc.categoryTag}
-                    </div>
-
-                    <h3 className="font-serif text-xl sm:text-[22px] font-semibold text-midnight-900 mb-3 leading-snug group-hover:text-midnight-700 transition-colors">
-                      <Link href={`/services/${svc.slug}`} className="hover:underline decoration-champagne-500 underline-offset-4">
-                        {svc.title}
-                      </Link>
-                    </h3>
-
-                    <p className="text-sm text-charcoal-600 leading-relaxed mb-5">
-                      {svc.shortDescription}
-                    </p>
-
-                    {svc.detailedServices && svc.detailedServices.length > 0 && (
-                      <ul className="space-y-1.5 mb-6 pt-4 border-t border-ivory-200">
-                        {svc.detailedServices.slice(0, 3).map((item, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-2 text-xs text-charcoal-600"
-                          >
-                            <span className="h-1.5 w-1.5 rounded-full bg-champagne-500 shrink-0 mt-1.5" />
-                            <span className="line-clamp-1">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  <div className="pt-4 border-t border-ivory-200 flex items-center justify-between gap-3">
-                    <Link
-                      href={`/services/${svc.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-midnight-900 hover:text-champagne-700 transition-colors"
-                    >
-                      <span>Read More</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => setSelectedService(svc)}
-                      className="text-xs font-semibold text-charcoal-500 hover:text-midnight-900 transition-colors"
-                    >
-                      Quick Checklist
-                    </button>
-                  </div>
-                </article>
+                <GlassServiceCard
+                  svc={svc}
+                  idx={idx}
+                  icon={Icon}
+                  onSelectQuickChecklist={(s) => setSelectedService(s)}
+                />
               </RevealOnScroll>
             );
           })}
