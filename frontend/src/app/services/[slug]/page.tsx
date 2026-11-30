@@ -33,11 +33,21 @@ export async function generateMetadata({
 
   const url = `https://taxvatlawaid.com/services/${service.slug}`;
   const title = `${service.title} | TaxVat LawAid Bangladesh`;
-  const description = `${service.shortDescription} Chamber in Ramna, Dhaka. Advocate Hossain Ahmed (Khan).`;
+  const description = `${service.shortDescription} Chamber in Ramna, Dhaka. Advocate Hossain Ahmed (Khan). Telephone: 01614-446444.`;
 
   return {
     title,
     description,
+    keywords: [
+      service.title,
+      `${service.title} in Bangladesh`,
+      `${service.title} Dhaka`,
+      service.categoryTag,
+      'TaxVat LawAid',
+      'Hossain Ahmed Khan Advocate',
+      'Legal Counsel Bangladesh',
+      'Tax & Corporate Law Firm Dhaka',
+    ],
     alternates: {
       canonical: url,
     },
@@ -45,7 +55,14 @@ export async function generateMetadata({
       title,
       description,
       url,
-      images: ['https://taxvatlawaid.com/images/taxvat-og-preview.png'],
+      images: [
+        {
+          url: 'https://taxvatlawaid.com/images/taxvat-og-preview.png',
+          width: 1200,
+          height: 630,
+          alt: `${service.title} — TaxVat LawAid Bangladesh`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
@@ -71,8 +88,81 @@ export default async function ServiceDetailPage({
 
   const related = services.filter((s) => s.slug !== service.slug);
 
+  const serviceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `https://taxvatlawaid.com/services/${service.slug}#service`,
+    name: service.title,
+    serviceType: service.categoryTag,
+    description: service.shortDescription,
+    provider: {
+      '@type': 'LegalService',
+      '@id': 'https://taxvatlawaid.com/#legalservice',
+      name: 'TaxVat LawAid',
+      telephone: '+8801614446444',
+      url: 'https://taxvatlawaid.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: '14/7, Eastern Mansion, Lift-14, 67/9, Pioneer Road, Ramna',
+        addressLocality: 'Dhaka',
+        addressRegion: 'Dhaka Division',
+        postalCode: '1000',
+        addressCountry: 'BD',
+      },
+    },
+    areaServed: {
+      '@type': 'Country',
+      name: 'Bangladesh',
+    },
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: service.title,
+      itemListElement: service.detailedServices.map((item, idx) => ({
+        '@type': 'Offer',
+        position: idx + 1,
+        itemOffered: {
+          '@type': 'Service',
+          name: item,
+        },
+      })),
+    },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://taxvatlawaid.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Services',
+        item: 'https://taxvatlawaid.com/services',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: service.title,
+        item: `https://taxvatlawaid.com/services/${service.slug}`,
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <SiteHeader content={content} settings={settings} services={services} />
       <main className="flex-1">
         {/* Editorial Division Header */}

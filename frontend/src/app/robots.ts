@@ -6,9 +6,23 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/admin/', '/api', '/api/'],
+        disallow: [
+          '/admin',
+          '/admin/',
+          '/api/',
+        ],
+      },
+      {
+        userAgent: 'Googlebot',
+        allow: '/',
+        disallow: [
+          '/admin',
+          '/admin/',
+          '/api/',
+        ],
       },
     ],
     sitemap: 'https://taxvatlawaid.com/sitemap.xml',
+    host: 'https://taxvatlawaid.com',
   };
 }

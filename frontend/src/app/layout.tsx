@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: '%s | TaxVat LawAid',
   },
   description:
-    'Integrated legal, income tax, VAT, customs, RJSC company compliance, intellectual property, and litigation counsel in Bangladesh. Chamber in Ramna, Dhaka. Advocate Hossain Ahmed (Khan).',
+    'Integrated legal, income tax, VAT, customs, RJSC company compliance, intellectual property, and litigation counsel in Bangladesh. Chamber in Ramna, Dhaka. Advocate Hossain Ahmed (Khan). Phone: +880 1614-446444.',
   icons: {
     icon: [
       { url: '/images/taxvat-logo.svg', type: 'image/svg+xml' },
@@ -37,41 +37,38 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   keywords: [
-    'Tax Lawyer Bangladesh',
     'Tax Consultant Bangladesh',
+    'Tax Consultant in Dhaka',
     'Income Tax Lawyer Bangladesh',
     'Income Tax Consultant Dhaka',
     'VAT Consultant Bangladesh',
     'VAT Lawyer Bangladesh',
-    'VAT & Mushak Consultant',
-    'Tax Return Bangladesh',
-    'Corporate Lawyer Bangladesh',
-    'Corporate Legal Consultant Bangladesh',
-    'RJSC Consultant Bangladesh',
+    'VAT & Mushak 9.1 Consultant',
+    'Corporate Tax Lawyer Bangladesh',
+    'RJSC Company Registration Bangladesh',
     'RJSC Company Compliance',
     'Customs Lawyer Bangladesh',
-    'Customs Consultant Bangladesh',
-    'Tax Appeal Bangladesh',
-    'Tax Tribunal Lawyer Bangladesh',
+    'Taxes Appellate Tribunal Bangladesh',
     'High Court Writ Lawyer Bangladesh',
-    'Company Legal Compliance Bangladesh',
     'Intellectual Property Lawyer Bangladesh',
     'Legal Consultant Dhaka',
-    'Business Legal Consultant Bangladesh',
+    'Corporate Legal Advisory Dhaka',
     'Hossain Ahmed Khan Advocate',
     'TaxVat LawAid',
     'TaxAid',
+    'ট্যাক্স কনসালটেন্ট বাংলাদেশ',
     'আয়কর আইনজীবী ঢাকা',
     'ভ্যাট পরামর্শক বাংলাদেশ',
-    'কাস্টমস আইনজীবী',
+    'কাস্টমস আইনজীবী বাংলাদেশ',
     'কোম্পানি রেজিস্ট্রেশন আরজেএসসি',
-    'হাইকোর্ট রিট পিটিশন',
+    'হাইকোর্ট রিট পিটিশন আইনজীবী',
   ],
   alternates: {
     canonical: 'https://taxvatlawaid.com',
     languages: {
       'en-US': 'https://taxvatlawaid.com',
       'bn-BD': 'https://taxvatlawaid.com',
+      'x-default': 'https://taxvatlawaid.com',
     },
   },
   openGraph: {
@@ -121,18 +118,29 @@ export default function RootLayout({
   const structuredData = [
     {
       '@context': 'https://schema.org',
-      '@type': 'LegalService',
+      '@type': ['LegalService', 'ProfessionalService'],
       '@id': 'https://taxvatlawaid.com/#legalservice',
       name: 'TaxVat LawAid',
-      alternateName: ['TaxAid', 'ট্যাক্সভ্যাট ল-এইড'],
+      alternateName: ['TaxAid', 'ট্যাক্সভ্যাট ল-এইড', 'TaxVat Law Aid Chambers'],
       url: 'https://taxvatlawaid.com',
-      logo: 'https://taxvatlawaid.com/images/taxvat-lawaid-logo.png',
-      image: 'https://taxvatlawaid.com/images/taxvat-og-preview.png',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://taxvatlawaid.com/images/taxvat-logo.svg',
+        width: '512',
+        height: '512',
+      },
+      image: [
+        'https://taxvatlawaid.com/images/taxvat-og-preview.png',
+        'https://taxvatlawaid.com/images/about-chamber.jpg',
+        'https://taxvatlawaid.com/images/hero-chamber.jpg',
+      ],
       description:
-        'Integrated legal, income tax, VAT, customs, RJSC company law, intellectual property, tribunal and High Court writ services in Bangladesh.',
+        'Leading integrated legal and taxation chamber in Bangladesh providing comprehensive direct income tax, VAT & Mushak 9.1 compliance, customs classification, RJSC company formation, intellectual property, Appellate Tribunal representation, and High Court writ litigation.',
       telephone: ['+8801614446444', '+8801343226633'],
       email: 'taxvatlawaid@gmail.com',
       priceRange: '$$',
+      currenciesAccepted: 'BDT, USD',
+      paymentAccepted: 'Cash, Bank Transfer, bKash, Nagad',
       address: {
         '@type': 'PostalAddress',
         streetAddress: '14/7, Eastern Mansion, Lift-14, 67/9, Pioneer Road, Ramna',
@@ -143,9 +151,10 @@ export default function RootLayout({
       },
       geo: {
         '@type': 'GeoCoordinates',
-        latitude: '23.7334',
-        longitude: '90.4074',
+        latitude: 23.7334,
+        longitude: 90.4074,
       },
+      hasMap: 'https://maps.google.com/?q=23.7334,90.4074',
       openingHoursSpecification: [
         {
           '@type': 'OpeningHoursSpecification',
@@ -157,7 +166,10 @@ export default function RootLayout({
       founder: {
         '@type': 'Person',
         name: 'Hossain Ahmed (Khan)',
-        jobTitle: 'Advocate & Tax Consultant',
+        jobTitle: 'Lead Counsel & Advocate, Supreme Court of Bangladesh',
+        honorificPrefix: 'Advocate',
+        description: 'Advocate & Tax Consultant with specialized mastery in Income Tax, VAT, Customs, and Corporate Law.',
+        alumniOf: 'Dhaka University',
       },
       areaServed: [
         {
@@ -168,20 +180,107 @@ export default function RootLayout({
           '@type': 'City',
           name: 'Dhaka',
         },
+        {
+          '@type': 'AdministrativeArea',
+          name: 'Chittagong',
+        },
+        {
+          '@type': 'AdministrativeArea',
+          name: 'Sylhet',
+        },
+      ],
+      sameAs: [
+        'https://www.facebook.com/taxvatlawaid',
+        'https://www.linkedin.com/company/taxvatlawaid',
       ],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'Legal & Tax Services Bangladesh',
+        name: 'Tax, VAT, Customs & Corporate Legal Services Bangladesh',
         itemListElement: [
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Income Tax Lawyer & Tax Return Consultant Bangladesh' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'VAT & Mushak 9.1 Consultant Bangladesh' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Customs & International Trade Lawyer Bangladesh' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'RJSC Company Registration & Corporate Compliance' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Taxes Appellate Tribunal & CEVAT Appeal Representation' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'High Court Writ Petition Advocate Bangladesh' } },
-          { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Intellectual Property, Trademark & Patent Registration' } },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Income Tax Advisory & Tax Return Assessment Bangladesh',
+              description: 'Corporate and personal income tax return filing, audits, penalty relief, and tax assessments under Income Tax Act 2023.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'VAT & Mushak 9.1 Compliance Advisory Bangladesh',
+              description: 'Value Added Tax registration, monthly Mushak 9.1 returns, input tax rebate, VAT audit defense, and VDS compliance.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Customs, Bond & International Trade Legal Representation',
+              description: 'Customs valuation disputes, HS Code classification, bond commissionerate approvals, and port clearance advocacy.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'RJSC Company Registration & Corporate Compliance',
+              description: 'Private limited company incorporation, partnership firm registration, annual statutory return filings, and share transfers.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Taxes Appellate Tribunal & CEVAT Appeal Litigation',
+              description: 'Statutory appellate disputes, hearings, and stay petitions before Taxes Appellate Tribunal and CEVAT.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'High Court Division Writ Petitions & Constitutional Litigation',
+              description: 'Constitutional writ litigation challenging arbitrary administrative notices, customs confiscations, and tax demands.',
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Intellectual Property, Trademark & Patent Registration',
+              description: 'Trademark search, filing, opposition, patent registration, copyright protection, and anti-counterfeiting enforcement in Bangladesh.',
+            },
+          },
         ],
       },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      '@id': 'https://taxvatlawaid.com/#organization',
+      name: 'TaxVat LawAid',
+      legalName: 'TaxVat LawAid',
+      alternateName: 'TaxAid',
+      url: 'https://taxvatlawaid.com',
+      logo: 'https://taxvatlawaid.com/images/taxvat-logo.svg',
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          telephone: '+880-1614-446444',
+          contactType: 'customer service',
+          areaServed: 'BD',
+          availableLanguage: ['English', 'Bengali'],
+        },
+        {
+          '@type': 'ContactPoint',
+          telephone: '+880-1343-226633',
+          contactType: 'emergency desk',
+          areaServed: 'BD',
+          availableLanguage: ['English', 'Bengali'],
+        },
+      ],
     },
     {
       '@context': 'https://schema.org',
@@ -192,7 +291,12 @@ export default function RootLayout({
       description: 'Strategic Legal Counsel & Trusted Business Protection in Bangladesh',
       inLanguage: ['en-US', 'bn-BD'],
       publisher: {
-        '@id': 'https://taxvatlawaid.com/#legalservice',
+        '@id': 'https://taxvatlawaid.com/#organization',
+      },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: 'https://taxvatlawaid.com/services?q={search_term_string}',
+        'query-input': 'required name=search_term_string',
       },
     },
   ];

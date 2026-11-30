@@ -17,6 +17,14 @@ export const metadata: Metadata = {
   title: 'About Us & Lead Counsel | TaxVat LawAid Bangladesh',
   description:
     'Meet Advocate Hossain Ahmed (Khan), Lead Counsel & Proprietor of TaxVat LawAid (Associated Practice: TaxAid). Integrated legal, income tax, VAT, customs, and corporate counsel in Ramna, Dhaka.',
+  keywords: [
+    'About TaxVat LawAid',
+    'Advocate Hossain Ahmed Khan',
+    'TaxAid Bangladesh',
+    'Tax Consultant Dhaka',
+    'Legal Counsel Ramna Dhaka',
+    'Supreme Court Tax Lawyer',
+  ],
   alternates: {
     canonical: 'https://taxvatlawaid.com/about',
   },
@@ -32,8 +40,54 @@ export const metadata: Metadata = {
 export default async function AboutPage() {
   const { content, settings, services } = await fetchPublicSiteData();
 
+  const aboutSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    '@id': 'https://taxvatlawaid.com/about#webpage',
+    url: 'https://taxvatlawaid.com/about',
+    name: 'About TaxVat LawAid & Lead Counsel',
+    description: content.aboutDescription,
+    mainEntity: {
+      '@type': 'LegalService',
+      '@id': 'https://taxvatlawaid.com/#legalservice',
+      name: 'TaxVat LawAid',
+      founder: {
+        '@type': 'Person',
+        name: content.leadCounselName,
+        jobTitle: content.leadCounselTitle,
+      },
+    },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://taxvatlawaid.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'About Us',
+        item: 'https://taxvatlawaid.com/about',
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <SiteHeader content={content} settings={settings} services={services} />
       <main className="flex-1">
         <section className="editorial-grid-dark text-white py-14 sm:py-20 border-b border-champagne-500/30">
@@ -84,10 +138,10 @@ export default async function AboutPage() {
                 Our Mission
               </h2>
               <ul className="space-y-3">
-                {content.aboutMission.map((m, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5 text-sm text-charcoal-700">
+                {content.aboutMission.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-3 text-sm text-charcoal-700">
                     <CheckCircle2 className="h-4 w-4 text-champagne-600 shrink-0 mt-0.5" />
-                    <span>{m}</span>
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
@@ -95,8 +149,8 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <AboutFirmSection content={content} />
         <ProcessTimelineSection content={content} />
+        <AboutFirmSection content={content} />
         <ExpertiseAndWhyUsSection content={content} />
       </main>
       <SiteFooter content={content} services={services} />

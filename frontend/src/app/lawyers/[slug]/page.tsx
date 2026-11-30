@@ -42,12 +42,21 @@ export async function generateMetadata({
     member.shortDescription ||
     `${member.fullName} is ${member.designation} at TaxVat LawAid, specializing in ${
       member.practiceAreas?.slice(0, 3).join(', ') || 'Tax, VAT & Corporate Law'
-    } in Bangladesh.`;
+    } in Bangladesh. Supreme Court Bar Association. Chamber in Ramna, Dhaka.`;
   const url = `https://taxvatlawaid.com/lawyers/${member.slug}`;
 
   return {
     title,
     description,
+    keywords: [
+      member.fullName,
+      `${member.fullName} Lawyer Dhaka`,
+      `${member.fullName} Supreme Court`,
+      member.designation,
+      'Tax Lawyer Bangladesh',
+      'Corporate Advocate Dhaka',
+      'TaxVat LawAid Partners',
+    ],
     alternates: {
       canonical: url,
     },
@@ -95,10 +104,12 @@ export default async function LawyerPortfolioPage({
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': `https://taxvatlawaid.com/lawyers/${member.slug}#person`,
     name: member.fullName,
     jobTitle: member.designation,
     worksFor: {
       '@type': 'LegalService',
+      '@id': 'https://taxvatlawaid.com/#legalservice',
       name: 'TaxVat LawAid',
       url: 'https://taxvatlawaid.com',
       telephone: '+8801614446444',
@@ -121,6 +132,31 @@ export default async function LawyerPortfolioPage({
     email: member.email || 'taxvatlawaid@gmail.com',
   };
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://taxvatlawaid.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Our Lawyers',
+        item: 'https://taxvatlawaid.com/#team',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: member.fullName,
+        item: `https://taxvatlawaid.com/lawyers/${member.slug}`,
+      },
+    ],
+  };
+
   const whatsappHref = `https://wa.me/${(content.contactWhatsapp || '01614446444').replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello, I would like to schedule a consultation with ${member.fullName} at TaxVat LawAid.`)}`;
 
   return (
@@ -128,6 +164,10 @@ export default async function LawyerPortfolioPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
       <SiteHeader content={content} settings={settings} services={services} />
@@ -159,219 +199,251 @@ export default async function LawyerPortfolioPage({
                     <img
                       src={member.profilePhoto || '/images/counsel-desk.jpg'}
                       alt={member.fullName}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-top"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Title & Headline Info */}
-              <div className="flex-1 text-center md:text-left space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C29B38]/15 border border-[#C29B38]/40 text-[#E7C875] text-xs font-bold tracking-widest uppercase">
-                  <Scale className="w-3.5 h-3.5" />
-                  {member.designation}
+              {/* Header Text & Identity Badges */}
+              <div className="flex-1 text-center md:text-left space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#C29B38]/10 border border-[#C29B38]/30 text-[#DFBF6A] text-xs font-semibold uppercase tracking-widest">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#DFBF6A]" />
+                  <span>{member.designation}</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-white tracking-tight leading-tight">
+                <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white">
                   {member.fullName}
                 </h1>
 
                 {member.professionalQualifications && (
-                  <p className="text-base sm:text-lg font-sans text-slate-200 font-medium">
+                  <p className="text-base sm:text-lg text-[#C29B38] font-medium font-serif">
                     {member.professionalQualifications}
                   </p>
                 )}
 
                 {member.academicQualifications && (
-                  <p className="text-xs sm:text-sm font-sans text-slate-300 font-light flex items-center justify-center md:justify-start gap-2">
-                    <GraduationCap className="w-4 h-4 text-[#C29B38] shrink-0" />
+                  <div className="flex items-center justify-center md:justify-start gap-2 text-xs sm:text-sm text-slate-300">
+                    <GraduationCap className="w-4 h-4 text-[#C29B38] flex-shrink-0" />
                     <span>{member.academicQualifications}</span>
-                  </p>
+                  </div>
                 )}
 
                 {member.shortDescription && (
-                  <p className="pt-2 text-sm sm:text-base text-slate-300/90 leading-relaxed font-light max-w-3xl">
+                  <p className="text-sm sm:text-base text-slate-300/90 max-w-3xl leading-relaxed pt-1">
                     {member.shortDescription}
                   </p>
                 )}
 
                 {/* Primary Action Buttons */}
-                <div className="pt-4 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <div className="pt-4 flex flex-wrap justify-center md:justify-start gap-4">
                   <Link
                     href={member.consultationCtaLink || '/booking'}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#9B772A] to-[#C29B38] hover:from-[#A8822F] hover:to-[#D1AA44] text-navy-950 font-bold text-sm shadow-lg hover:shadow-xl transition"
+                    className="inline-flex items-center gap-2.5 bg-[#C29B38] hover:bg-[#D5AE49] text-[#0B1528] font-bold px-6 py-3 rounded text-sm transition shadow-lg shadow-[#C29B38]/20"
                   >
                     <Calendar className="w-4 h-4" />
-                    <span>{member.consultationCtaText || 'Book a Consultation'}</span>
+                    <span>{member.consultationCtaText || 'Schedule Consultation'}</span>
                   </Link>
 
                   <a
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow transition"
+                    className="inline-flex items-center gap-2 bg-[#128C7E] hover:bg-[#075E54] text-white font-medium px-5 py-3 rounded text-sm transition shadow"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>WhatsApp Chamber Desk</span>
+                    <span>WhatsApp Chamber</span>
                   </a>
+
+                  {member.phone && (
+                    <a
+                      href={`tel:${member.phone.replace(/[^0-9+]/g, '')}`}
+                      className="inline-flex items-center gap-2 border border-slate-700 hover:border-[#C29B38] text-slate-200 hover:text-white font-medium px-4 py-3 rounded text-sm transition bg-slate-900/40"
+                    >
+                      <Phone className="w-4 h-4 text-[#C29B38]" />
+                      <span>{member.phone}</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Content Body */}
+        {/* Core Profile Details Grid */}
         <section className="py-12 lg:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-              {/* Left Column: Biography, Practice Areas, Qualifications & Achievements */}
-              <div className="lg:col-span-2 space-y-10">
-                {/* Practice Areas */}
-                {member.practiceAreas && member.practiceAreas.length > 0 && (
-                  <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
-                    <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-100">
-                      <ShieldCheck className="w-5 h-5 text-[#9B772A]" />
-                      <h2 className="text-lg sm:text-xl font-serif font-bold text-navy-900">
-                        Practice Specialisations &amp; Core Mandates
-                      </h2>
-                    </div>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+              {/* Left Column: Biography & Practice Areas */}
+              <div className="lg:col-span-8 space-y-8">
+                {/* Detailed Biography Card */}
+                <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#987627] mb-3">
+                    <UserCheck className="w-4 h-4" />
+                    <span>Professional Background &amp; Leadership</span>
+                  </div>
+                  <h2 className="font-serif text-2xl font-bold text-slate-900 mb-4">
+                    About {member.fullName}
+                  </h2>
+                  <div className="text-slate-700 leading-relaxed text-sm sm:text-base whitespace-pre-line space-y-4">
+                    {member.biography || member.shortDescription}
+                  </div>
+                </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Practice Areas / Specialisations */}
+                {member.practiceAreas && member.practiceAreas.length > 0 && (
+                  <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#987627] mb-3">
+                      <Scale className="w-4 h-4" />
+                      <span>Legal Practice Mandates</span>
+                    </div>
+                    <h3 className="font-serif text-2xl font-bold text-slate-900 mb-6">
+                      Core Areas of Specialisation
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       {member.practiceAreas.map((area, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100 hover:bg-slate-100/80 transition"
+                          className="flex items-start gap-3 p-3.5 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-[#C29B38]/50 transition"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span className="text-xs sm:text-sm font-semibold text-slate-800">
-                            {area}
-                          </span>
+                          <CheckCircle2 className="w-5 h-5 text-[#987627] flex-shrink-0 mt-0.5" />
+                          <span className="text-sm font-medium text-slate-800">{area}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {/* Biography */}
-                {member.biography && (
-                  <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
-                    <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-100">
-                      <BookOpen className="w-5 h-5 text-[#9B772A]" />
-                      <h2 className="text-lg sm:text-xl font-serif font-bold text-navy-900">
-                        Professional Background &amp; Profile
-                      </h2>
-                    </div>
-
-                    <div className="text-sm sm:text-base text-slate-700 leading-relaxed font-light space-y-4 whitespace-pre-line">
-                      {member.biography}
-                    </div>
-                  </div>
-                )}
-
-                {/* Achievements & Landmark Cases */}
+                {/* Key Achievements & Case Representation */}
                 {member.achievements && member.achievements.length > 0 && (
-                  <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
-                    <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-100">
-                      <Award className="w-5 h-5 text-[#9B772A]" />
-                      <h2 className="text-lg sm:text-xl font-serif font-bold text-navy-900">
-                        Landmark Representations &amp; Key Milestones
-                      </h2>
+                  <div className="bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#987627] mb-3">
+                      <Award className="w-4 h-4" />
+                      <span>Milestones &amp; Case Representation</span>
                     </div>
-
+                    <h3 className="font-serif text-2xl font-bold text-slate-900 mb-5">
+                      Key Career Achievements
+                    </h3>
                     <ul className="space-y-3">
                       {member.achievements.map((ach, idx) => (
-                        <li key={idx} className="flex items-start gap-3 text-sm text-slate-700">
-                          <span className="w-2 h-2 rounded-full bg-[#C29B38] mt-2 shrink-0" />
+                        <li key={idx} className="flex items-start gap-3 text-sm sm:text-base text-slate-700">
+                          <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#C29B38]/15 text-[#8E6920] font-bold text-xs flex-shrink-0 mt-0.5">
+                            ✓
+                          </span>
                           <span>{ach}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-
-                {/* Bar Memberships */}
-                {member.memberships && member.memberships.length > 0 && (
-                  <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs">
-                    <div className="flex items-center gap-2.5 pb-4 mb-6 border-b border-slate-100">
-                      <UserCheck className="w-5 h-5 text-[#9B772A]" />
-                      <h2 className="text-lg sm:text-xl font-serif font-bold text-navy-900">
-                        Bar Memberships &amp; Court Admissions
-                      </h2>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {member.memberships.map((m, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1.5 bg-navy-50 text-navy-900 border border-navy-100 rounded-lg text-xs font-semibold"
-                        >
-                          {m}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* Right Column: Appointment Desk Card & Contact Info */}
-              <div className="space-y-6">
-                <div className="bg-[#0B1528] rounded-2xl p-6 text-white border border-navy-800 shadow-xl sticky top-24">
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-[#C29B38] block mb-2">
-                    CONFIDENTIAL CONSULTATION
-                  </span>
-
-                  <h3 className="text-xl font-serif font-bold text-white mb-2">
-                    Consult with {member.fullName.split(' ')[0]} {member.fullName.split(' ')[1] || ''}
-                  </h3>
-
-                  <p className="text-xs text-slate-300 font-light leading-relaxed mb-6">
-                    Schedule an in-person chamber consultation at Eastern Mansion, Ramna, Dhaka, or connect via confidential Video Call / Phone.
-                  </p>
-
-                  <div className="space-y-3 pb-6 border-b border-navy-800 text-xs text-slate-300">
-                    <div className="flex items-center gap-2.5">
-                      <Clock className="w-4 h-4 text-[#C29B38] shrink-0" />
-                      <span>Sun – Thu: 3:00 PM – 8:00 PM (BST)</span>
+              {/* Right Sidebar: Professional Standing, Memberships, Chamber Contact */}
+              <div className="lg:col-span-4 space-y-6">
+                {/* Chamber Standing & Credentials Card */}
+                <div className="bg-[#0B1528] text-white rounded-xl border border-navy-800 p-6 shadow-md space-y-5">
+                  <div className="border-b border-slate-700/60 pb-4">
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#DFBF6A]">
+                      Professional Standing
                     </div>
+                    <div className="font-serif text-lg font-semibold text-white mt-1">
+                      {member.designation}
+                    </div>
+                  </div>
 
-                    <div className="flex items-center gap-2.5">
-                      <MapPin className="w-4 h-4 text-[#C29B38] shrink-0" />
-                      <span>Eastern Mansion, Lift-14, Pioneer Rd, Ramna</span>
+                  {member.experience && (
+                    <div className="flex items-start gap-3">
+                      <Clock className="w-4 h-4 text-[#C29B38] flex-shrink-0 mt-1" />
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-slate-400">Experience</div>
+                        <div className="text-sm font-semibold text-slate-200">{member.experience}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {member.professionalQualifications && (
+                    <div className="flex items-start gap-3">
+                      <Award className="w-4 h-4 text-[#C29B38] flex-shrink-0 mt-1" />
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-slate-400">Qualifications</div>
+                        <div className="text-sm font-semibold text-slate-200">{member.professionalQualifications}</div>
+                      </div>
+                    </div>
+                  )}
+
+                  {member.academicQualifications && (
+                    <div className="flex items-start gap-3">
+                      <GraduationCap className="w-4 h-4 text-[#C29B38] flex-shrink-0 mt-1" />
+                      <div>
+                        <div className="text-xs uppercase tracking-wider text-slate-400">Education</div>
+                        <div className="text-sm font-semibold text-slate-200">{member.academicQualifications}</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Professional Memberships Card */}
+                {member.memberships && member.memberships.length > 0 && (
+                  <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#987627]">
+                      <BookOpen className="w-4 h-4" />
+                      <span>Bar &amp; Institutional Memberships</span>
+                    </div>
+                    <h4 className="font-serif text-lg font-bold text-slate-900">
+                      Affiliations &amp; Credentials
+                    </h4>
+                    <ul className="space-y-2.5">
+                      {member.memberships.map((m, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#C29B38] flex-shrink-0 mt-1.5" />
+                          <span>{m}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Contact & Consultation Scheduling Card */}
+                <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#987627]">
+                    Chamber Desk Direct
+                  </div>
+                  <h4 className="font-serif text-lg font-bold text-slate-900">
+                    Consultation &amp; Inquiries
+                  </h4>
+                  <div className="space-y-3 text-sm text-slate-600">
+                    <div className="flex items-start gap-2.5">
+                      <MapPin className="w-4 h-4 text-[#987627] flex-shrink-0 mt-0.5" />
+                      <span>14/7 Eastern Mansion, Lift-14, 67/9 Pioneer Road, Ramna, Dhaka - 1000</span>
                     </div>
 
                     {member.phone && (
                       <div className="flex items-center gap-2.5">
-                        <Phone className="w-4 h-4 text-[#C29B38] shrink-0" />
-                        <span>{member.phone}</span>
+                        <Phone className="w-4 h-4 text-[#987627] flex-shrink-0" />
+                        <a href={`tel:${member.phone.replace(/[^0-9+]/g, '')}`} className="hover:text-[#987627] font-medium">
+                          {member.phone}
+                        </a>
                       </div>
                     )}
 
                     {member.email && (
                       <div className="flex items-center gap-2.5">
-                        <Mail className="w-4 h-4 text-[#C29B38] shrink-0" />
-                        <span>{member.email}</span>
+                        <Mail className="w-4 h-4 text-[#987627] flex-shrink-0" />
+                        <a href={`mailto:${member.email}`} className="hover:text-[#987627] truncate">
+                          {member.email}
+                        </a>
                       </div>
                     )}
                   </div>
 
-                  <div className="pt-6 space-y-3">
+                  <div className="pt-2">
                     <Link
                       href={member.consultationCtaLink || '/booking'}
-                      className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-[#9B772A] to-[#C29B38] hover:from-[#A8822F] hover:to-[#D1AA44] text-navy-950 font-bold text-xs uppercase tracking-wider shadow transition"
+                      className="w-full flex items-center justify-center gap-2 bg-[#0B1528] hover:bg-[#152542] text-white font-bold py-3 px-4 rounded-lg text-xs uppercase tracking-wider transition"
                     >
-                      <Calendar className="w-4 h-4" />
-                      <span>Book Chamber Appointment</span>
+                      <Calendar className="w-3.5 h-3.5 text-[#DFBF6A]" />
+                      <span>Reserve Appointment</span>
                     </Link>
-
-                    <a
-                      href={whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs transition"
-                    >
-                      <MessageCircle className="w-4 h-4" />
-                      <span>Instant WhatsApp Dispatch</span>
-                    </a>
                   </div>
                 </div>
               </div>
