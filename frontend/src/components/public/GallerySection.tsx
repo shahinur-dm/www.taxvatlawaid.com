@@ -12,6 +12,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { GalleryItem } from '@/types';
+import { RevealOnScroll } from './RevealOnScroll';
 
 interface GallerySectionProps {
   items?: GalleryItem[];
@@ -65,65 +66,67 @@ export function GallerySection({ items = [] }: GallerySectionProps) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 mb-3">
-              <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#C29B38] font-sans flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#C29B38]" />
-                CHAMBER MEDIA &amp; ADVOCACY
-              </span>
+        <RevealOnScroll delayMs={60} direction="up">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 mb-3">
+                <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#C29B38] font-sans flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[#C29B38]" />
+                  CHAMBER MEDIA &amp; ADVOCACY
+                </span>
+              </div>
+
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal text-white tracking-tight leading-[1.15]">
+                Chamber, Hearings &amp; Video Gallery
+              </h2>
+
+              <p className="mt-4 text-sm sm:text-base text-slate-300 font-sans font-light leading-relaxed">
+                Explore our Ramna chamber consultation facilities, legal research suites, courtroom advocacy archives, and tax seminars.
+              </p>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-normal text-white tracking-tight leading-[1.15]">
-              Chamber, Hearings &amp; Video Gallery
-            </h2>
-
-            <p className="mt-4 text-sm sm:text-base text-slate-300 font-sans font-light leading-relaxed">
-              Explore our Ramna chamber consultation facilities, legal research suites, courtroom advocacy archives, and tax seminars.
-            </p>
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex bg-navy-900/90 p-1 rounded-xl border border-navy-700/60 shadow-inner text-xs font-medium">
-              <button
-                type="button"
-                onClick={() => setFilterType('all')}
-                className={`px-3.5 py-1.5 rounded-lg transition ${
-                  filterType === 'all'
-                    ? 'bg-[#C29B38] text-navy-950 font-bold shadow'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                All Media
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterType('photo')}
-                className={`px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
-                  filterType === 'photo'
-                    ? 'bg-[#C29B38] text-navy-950 font-bold shadow'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                Photos
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterType('video')}
-                className={`px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
-                  filterType === 'video'
-                    ? 'bg-red-600 text-white font-bold shadow'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Youtube className="w-3.5 h-3.5" />
-                Videos
-              </button>
+            {/* Filter Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex bg-navy-900/90 p-1 rounded-xl border border-navy-700/60 shadow-inner text-xs font-medium">
+                <button
+                  type="button"
+                  onClick={() => setFilterType('all')}
+                  className={`px-3.5 py-1.5 rounded-lg transition ${
+                    filterType === 'all'
+                      ? 'bg-[#C29B38] text-navy-950 font-bold shadow'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  All Media
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterType('photo')}
+                  className={`px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
+                    filterType === 'photo'
+                      ? 'bg-[#C29B38] text-navy-950 font-bold shadow'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  Photos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterType('video')}
+                  className={`px-3.5 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
+                    filterType === 'video'
+                      ? 'bg-red-600 text-white font-bold shadow'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  <Youtube className="w-3.5 h-3.5" />
+                  Videos
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </RevealOnScroll>
 
         {/* Category tags row */}
         {categories.length > 1 && (
@@ -156,18 +159,23 @@ export function GallerySection({ items = [] }: GallerySectionProps) {
 
         {/* Gallery Media Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredItems.map((item) => {
+          {filteredItems.map((item, idx) => {
             const ytid = item.type === 'video' ? getYouTubeId(item.youtubeUrl || item.mediaUrl) : null;
             const thumb =
               item.thumbnailUrl ||
               (ytid ? `https://img.youtube.com/vi/${ytid}/hqdefault.jpg` : item.mediaUrl);
 
             return (
-              <div
+              <RevealOnScroll
                 key={item._id || item.title}
-                onClick={() => setActiveMedia(item)}
-                className="group relative bg-[#070D19] rounded-2xl overflow-hidden border border-navy-800/80 shadow-xl cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-[#C29B38]/50 hover:shadow-2xl flex flex-col"
+                delayMs={(idx % 3) * 80}
+                direction="up"
+                durationMs={600}
               >
+                <div
+                  onClick={() => setActiveMedia(item)}
+                  className="group relative bg-[#070D19] rounded-2xl overflow-hidden border border-navy-800/80 shadow-xl cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:border-[#C29B38]/60 hover:shadow-2xl flex flex-col h-full"
+                >
                 {/* Media Image / Aspect Container */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-900">
                   <img
@@ -243,9 +251,10 @@ export function GallerySection({ items = [] }: GallerySectionProps) {
                   </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
+            </RevealOnScroll>
+          );
+        })}
+      </div>
       </div>
 
       {/* Full-Screen Lightbox / Video Modal */}

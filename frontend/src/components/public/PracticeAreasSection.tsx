@@ -99,8 +99,8 @@ export function PracticeAreasSection({
             const Icon = ICON_MAP[svc.iconName] || Scale;
 
             return (
-              <RevealOnScroll key={svc._id || svc.slug} delayMs={(idx % 3) * 80}>
-                <article className="h-full bg-white rounded-lg border border-ivory-300 hover:border-champagne-500 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-midnight-900/5 transition-all duration-300 flex flex-col justify-between group">
+              <RevealOnScroll key={svc._id || svc.slug} delayMs={(idx % 3) * 90} direction="up">
+                <article className="card-hover-lift h-full bg-white rounded-lg border border-ivory-300 hover:border-champagne-500 p-7 sm:p-8 shadow-sm hover:shadow-xl hover:shadow-midnight-900/10 transition-all duration-300 flex flex-col justify-between group">
                   <div>
                     <div className="flex items-start justify-between gap-4 mb-6">
                       <div className="h-11 w-11 rounded bg-midnight-900 text-champagne-400 flex items-center justify-center shrink-0 group-hover:bg-champagne-500 group-hover:text-midnight-950 transition-colors">

@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { CustomGavelCursor } from '@/components/public/CustomGavelCursor';
 import { FloatingWhatsAppButton } from '@/components/public/FloatingWhatsAppButton';
+import { ScrollProgressBar } from '@/components/public/ScrollProgressBar';
 import './globals.css';
 
 const playfair = Playfair_Display({
@@ -310,6 +311,7 @@ export default function RootLayout({
         />
         {children}
         <CustomGavelCursor />
+        <ScrollProgressBar />
         <FloatingWhatsAppButton />
         <Toaster position="top-right" richColors closeButton />
       </body>

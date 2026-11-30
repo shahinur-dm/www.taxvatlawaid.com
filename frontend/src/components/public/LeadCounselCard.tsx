@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Calendar, CheckCircle2, MessageCircle, Phone } from 'lucide-react';
 import { WebsiteContentData } from '@/types';
 import { RevealOnScroll } from './RevealOnScroll';
+import { SubtleParallax } from './SubtleParallax';
 import { TaxAidBrand } from './TaxAidBrand';
 
 interface LeadCounselCardProps {
@@ -21,42 +22,46 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
   ];
 
   return (
-    <section className="py-16 sm:py-24 bg-white">
+    <section className="py-16 sm:py-24 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <RevealOnScroll>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            {/* Editorial Architectural Chamber Visual */}
-            <div className="lg:col-span-5">
-              <div className="relative rounded-lg overflow-hidden bg-midnight-900 shadow-2xl shadow-midnight-900/15 border border-ivory-300">
-                <div className="aspect-[3/4] relative overflow-hidden">
-                  <img
-                    src={content.images?.counselProfile || '/images/counsel-desk.jpg'}
-                    alt={`${content.leadCounselName} - Chamber Briefs & Desk`}
-                    className="h-full w-full object-cover object-center"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-midnight-950/90 via-midnight-950/20 to-transparent"
-                  />
-                  <div className="absolute bottom-0 inset-x-0 p-6 text-white">
-                    <div className="flex items-center gap-2 text-champagne-300 text-[11px] font-semibold uppercase tracking-[0.18em] mb-1.5">
-                      <span className="h-px w-6 bg-champagne-400" />
-                      <span>Chamber Leadership</span>
-                    </div>
-                    <div className="font-serif text-xl font-semibold text-white">
-                      {content.leadCounselName}
-                    </div>
-                    <div className="text-xs text-ivory-200/85 mt-0.5 flex items-center gap-1.5">
-                      <span>{content.leadCounselTitle} ·</span>
-                      <TaxAidBrand darkBg={true} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          {/* Editorial Architectural Chamber Visual with Parallax Depth */}
+          <div className="lg:col-span-5">
+            <RevealOnScroll delayMs={80} direction="up" durationMs={800}>
+              <SubtleParallax speed={0.04}>
+                <div className="relative rounded-lg overflow-hidden bg-midnight-900 shadow-2xl shadow-midnight-900/15 border border-ivory-300 group">
+                  <div className="aspect-[3/4] relative overflow-hidden">
+                    <img
+                      src={content.images?.counselProfile || '/images/counsel-desk.jpg'}
+                      alt={`${content.leadCounselName} - Chamber Briefs & Desk`}
+                      className="h-full w-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.04]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-midnight-950/90 via-midnight-950/20 to-transparent"
+                    />
+                    <div className="absolute bottom-0 inset-x-0 p-6 text-white">
+                      <div className="flex items-center gap-2 text-champagne-300 text-[11px] font-semibold uppercase tracking-[0.18em] mb-1.5">
+                        <span className="h-px w-6 bg-champagne-400" />
+                        <span>Chamber Leadership</span>
+                      </div>
+                      <div className="font-serif text-xl font-semibold text-white">
+                        {content.leadCounselName}
+                      </div>
+                      <div className="text-xs text-ivory-200/85 mt-0.5 flex items-center gap-1.5">
+                        <span>{content.leadCounselTitle} ·</span>
+                        <TaxAidBrand darkBg={true} />
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
+              </SubtleParallax>
+            </RevealOnScroll>
+          </div>
 
-            {/* Right Editorial Partner Profile */}
-            <div className="lg:col-span-7 space-y-6">
+          {/* Right Editorial Partner Profile */}
+          <div className="lg:col-span-7 space-y-6">
+            <RevealOnScroll delayMs={60} direction="up">
               <div>
                 <div className="inline-flex items-center gap-2.5 text-champagne-600 text-xs font-bold uppercase tracking-[0.18em] mb-3">
                   <span className="h-px w-8 bg-champagne-500" />
@@ -77,59 +82,63 @@ export function LeadCounselCard({ content }: LeadCounselCardProps) {
                   </span>
                 </div>
               </div>
+            </RevealOnScroll>
 
-              <div className="h-px bg-ivory-300" />
-
-              <div className="space-y-3">
-                <div className="text-xs font-bold uppercase tracking-[0.14em] text-charcoal-500">
+            <RevealOnScroll delayMs={120} direction="up">
+              <div className="p-4 rounded-lg bg-ivory-100 border border-ivory-300">
+                <div className="text-xs font-bold uppercase tracking-[0.14em] text-midnight-900 mb-1">
                   Core Practice Specialisation
                 </div>
-                <p className="text-base text-charcoal-700 leading-relaxed font-medium">
+                <div className="text-sm text-charcoal-700 font-medium">
                   {content.leadCounselPracticeLine}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  {focusMandates.map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-start gap-2.5 p-3 rounded bg-ivory-100 border border-ivory-200"
-                    >
-                      <CheckCircle2 className="h-4 w-4 text-champagne-600 shrink-0 mt-0.5" />
-                      <span className="text-xs sm:text-[13px] font-medium text-charcoal-700 leading-snug">
-                        {item}
-                      </span>
-                    </div>
-                  ))}
                 </div>
               </div>
+            </RevealOnScroll>
 
+            {/* Focus Mandates with Staggered Sequence */}
+            <div className="space-y-2.5 pt-1">
+              {focusMandates.map((item, idx) => (
+                <RevealOnScroll key={item} delayMs={140 + idx * 40} direction="up">
+                  <div className="card-hover-lift flex items-start gap-3 p-3 rounded bg-ivory-50 border border-ivory-200 text-xs sm:text-[13.5px] text-charcoal-800 hover:border-champagne-400 transition-all">
+                    <CheckCircle2 className="h-4 w-4 text-champagne-600 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </div>
+                </RevealOnScroll>
+              ))}
+            </div>
+
+            {/* Actions */}
+            <RevealOnScroll delayMs={300} direction="up">
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/booking"
-                  className="inline-flex items-center justify-center gap-2 bg-midnight-900 hover:bg-midnight-800 text-white font-semibold px-6 py-3.5 rounded text-sm transition-colors"
+                  href="#booking"
+                  className="btn-hover-sheen inline-flex items-center gap-2 bg-midnight-900 hover:bg-midnight-800 text-white font-semibold px-6 py-3.5 rounded text-sm transition-all shadow-md active:scale-[0.98]"
                 >
                   <Calendar className="h-4 w-4 text-champagne-400" />
                   <span>Request Consultation</span>
                 </Link>
+
                 <a
                   href="tel:01614446444"
-                  className="inline-flex items-center justify-center gap-2 bg-ivory-100 hover:bg-ivory-200 border border-ivory-300 text-midnight-900 font-semibold px-5 py-3.5 rounded text-sm transition-colors"
+                  className="btn-hover-sheen inline-flex items-center gap-2 bg-ivory-100 hover:bg-ivory-200 border border-ivory-300 text-charcoal-800 font-medium px-5 py-3.5 rounded text-sm transition-all"
                 >
                   <Phone className="h-4 w-4 text-champagne-600" />
                   <span>Call: 01614446444 / 01343226633</span>
                 </a>
+
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-5 py-3.5 rounded text-sm transition-colors"
+                  className="btn-hover-sheen inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-medium px-5 py-3.5 rounded text-sm transition-all"
                 >
                   <MessageCircle className="h-4 w-4" />
                   <span>WhatsApp Desk</span>
                 </a>
               </div>
-            </div>
+            </RevealOnScroll>
           </div>
-        </RevealOnScroll>
+        </div>
       </div>
     </section>
   );

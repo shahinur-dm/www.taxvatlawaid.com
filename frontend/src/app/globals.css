@@ -10,6 +10,26 @@ body {
   color: #252a32;
   background-color: #ffffff;
   overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle Custom Scrollbar for Desktop */
+@media (min-width: 1024px) {
+  ::-webkit-scrollbar {
+    width: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0d1626;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b3952;
+    border-radius: 4px;
+    border: 2px solid #0d1626;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #b89a62;
+  }
 }
 
 .editorial-grid-dark {
@@ -28,12 +48,39 @@ body {
   background-size: 64px 64px;
 }
 
+/* Micro-interaction & transition utility classes */
+.card-hover-lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease;
+}
+.card-hover-lift:hover {
+  transform: translateY(-4px);
+}
+
+.btn-hover-sheen {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-hover-sheen:hover {
+  transform: translateY(-1.5px);
+}
+.btn-hover-sheen:active {
+  transform: translateY(0);
+}
+
+/* Strict Reduced Motion overrides */
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: auto !important;
   }
   .reveal-on-scroll {
     opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .card-hover-lift,
+  .btn-hover-sheen {
     transform: none !important;
     transition: none !important;
   }
