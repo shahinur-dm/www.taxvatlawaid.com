@@ -91,7 +91,7 @@ export default async function LawyerPortfolioPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [{ content, settings, services }, member] = await Promise.all([
+  const [{ content, settings, services, navigation }, member] = await Promise.all([
     fetchPublicSiteData(),
     fetchPublicTeamMemberBySlug(slug),
   ]);
@@ -170,7 +170,7 @@ export default async function LawyerPortfolioPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <SiteHeader content={content} settings={settings} services={services} />
+      <SiteHeader content={content} settings={settings} services={services} navigation={navigation} />
 
       <main className="flex-1">
         {/* Lawyer Hero Banner (Screenshot 1 Visual Identity: Dark Navy #0B1528 with Gold Accents) */}

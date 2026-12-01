@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const { content, settings, services } = await fetchPublicSiteData();
+  const { content, settings, services, navigation } = await fetchPublicSiteData();
 
   const servicesCollectionSchema = {
     '@context': 'https://schema.org',
@@ -80,7 +80,7 @@ export default async function ServicesPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <SiteHeader content={content} settings={settings} services={services} />
+      <SiteHeader content={content} settings={settings} services={services} navigation={navigation} />
       <main className="flex-1">
         <section className="editorial-grid-dark text-white py-14 sm:py-20 border-b border-champagne-500/30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -89,10 +89,11 @@ export default async function ServicesPage() {
               <span>Bangladesh Legal &amp; Compliance Practice</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight max-w-4xl mb-4">
-              Legal, Taxation, VAT, Customs &amp; Corporate Services
+              {content.ourServicesHeading || 'Legal, Taxation, VAT, Customs & Corporate Services'}
             </h1>
             <p className="text-ivory-200/90 max-w-2xl text-base sm:text-lg leading-relaxed">
-              Coordinated legal advisory, return preparation, regulatory registration, IP protection, and dispute representation.
+              {content.ourServicesSubheading ||
+                'Coordinated legal advisory, return preparation, regulatory registration, IP protection, and dispute representation.'}
             </p>
           </div>
         </section>

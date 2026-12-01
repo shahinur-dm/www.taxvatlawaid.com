@@ -1,11 +1,17 @@
 import { Router } from 'express';
-import { getPublicArticleBySlug, getPublicArticles } from '../controllers/articleController';
+import {
+  getPublicArticleBySlug,
+  getPublicArticles,
+  getPublicBlogCategories,
+  getPublicBlogMedia,
+} from '../controllers/articleController';
 import { getPublicContent } from '../controllers/contentController';
 import { getPublicGalleryItems, getPublicGalleryMedia } from '../controllers/galleryController';
 import {
   getHeroBannerMedia,
   getPublicHeroBanners,
 } from '../controllers/heroBannerController';
+import { getPublicNavigation } from '../controllers/navigationController';
 import { createInquiry } from '../controllers/inquiryController';
 import { getPublicServices } from '../controllers/serviceController';
 import { getPublicSettings } from '../controllers/settingsController';
@@ -24,8 +30,13 @@ const router = Router();
 router.get('/services', getPublicServices);
 router.get('/settings/public', getPublicSettings);
 router.get('/content', getPublicContent);
+router.get('/navigation', getPublicNavigation);
 router.get('/articles', getPublicArticles);
 router.get('/articles/:slug', getPublicArticleBySlug);
+router.get('/blogs', getPublicArticles);
+router.get('/blogs/categories', getPublicBlogCategories);
+router.get('/blogs/media/:id', getPublicBlogMedia);
+router.get('/blogs/:slug', getPublicArticleBySlug);
 router.get('/team', getPublicTeamMembers);
 router.get('/team/photo/:id', getPublicTeamMemberPhoto);
 router.get('/team/:slug', getPublicTeamMemberBySlug);

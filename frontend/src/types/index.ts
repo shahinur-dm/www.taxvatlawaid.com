@@ -145,6 +145,42 @@ export interface WebsiteContentData {
   aboutDescription: string;
   aboutVision: string;
   aboutMission: string[];
+  aboutImageAlt?: string;
+  aboutCtaText?: string;
+  aboutCtaLink?: string;
+  heroImageAlt?: string;
+  heroPrimaryCtaLink?: string;
+  heroSecondaryCtaLink?: string;
+  counselImageAlt?: string;
+  practiceAreasBadge?: string;
+  practiceAreasHeading?: string;
+  practiceAreasDescription?: string;
+  ourServicesHeading?: string;
+  ourServicesSubheading?: string;
+  processBadge?: string;
+  processHeading?: string;
+  processDescription?: string;
+  faqBadge?: string;
+  faqHeading?: string;
+  faqDescription?: string;
+  contactBadge?: string;
+  contactHeading?: string;
+  contactDescription?: string;
+  sectionVisibility?: {
+    hero?: boolean;
+    trustBar?: boolean;
+    about?: boolean;
+    leadCounsel?: boolean;
+    team?: boolean;
+    practiceAreas?: boolean;
+    whyChooseUs?: boolean;
+    process?: boolean;
+    booking?: boolean;
+    blog?: boolean;
+    faq?: boolean;
+    gallery?: boolean;
+    contact?: boolean;
+  };
   coreValues: string[];
   sixStepProcess: SixStepItem[];
   whyChooseUs: WhyChooseItem[];
@@ -211,21 +247,75 @@ export const ARTICLE_CATEGORIES = [
   'Business Compliance',
 ] as const;
 
-export type ArticleCategory = (typeof ARTICLE_CATEGORIES)[number];
+export type ArticleCategory = (typeof ARTICLE_CATEGORIES)[number] | string;
 
 export interface ArticleItem {
   _id: string;
+  id?: string;
   title: string;
   slug: string;
+  previousSlugs?: string[];
   category: ArticleCategory;
   summary: string;
   content: string;
   statutoryReference: string;
   authorName: string;
+  featuredImage?: string;
+  featuredImageAlt?: string;
+  status?: 'draft' | 'published' | 'scheduled';
   isPublished: boolean;
   publishedAt?: string;
+  scheduledFor?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  primaryKeyword?: string;
+  secondaryKeywords?: string[];
+  canonicalUrl?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  robotsIndex?: boolean;
+  robotsFollow?: boolean;
+  seoScore?: number;
+  readingTimeMinutes?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface BlogCategoryItem {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface NavigationChildItem {
+  _id?: string;
+  id?: string;
+  label: string;
+  url: string;
+  linkType: 'internal' | 'external';
+  openInNewTab: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface NavigationMenuItem {
+  _id?: string;
+  id: string;
+  label: string;
+  url: string;
+  linkType: 'internal' | 'external' | 'dropdown';
+  openInNewTab: boolean;
+  isActive: boolean;
+  showInDesktop: boolean;
+  showInMobile: boolean;
+  isDropdown: boolean;
+  useServicesDropdown: boolean;
+  children: NavigationChildItem[];
+  sortOrder: number;
 }
 
 export interface InquiryItem {

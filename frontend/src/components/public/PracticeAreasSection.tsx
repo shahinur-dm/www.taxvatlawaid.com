@@ -22,6 +22,9 @@ import { RevealOnScroll } from './RevealOnScroll';
 
 interface PracticeAreasSectionProps {
   services: ServiceItem[];
+  badge?: string;
+  heading?: string;
+  description?: string;
   onBookService?: (category: ServiceCategory) => void;
 }
 
@@ -60,6 +63,9 @@ function mapServiceToBookingCategory(slug: string): ServiceCategory {
 
 export function PracticeAreasSection({
   services,
+  badge,
+  heading,
+  description,
   onBookService,
 }: PracticeAreasSectionProps) {
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
@@ -75,13 +81,14 @@ export function PracticeAreasSection({
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2.5 text-champagne-600 text-xs font-bold uppercase tracking-[0.18em] mb-3">
                 <span className="h-px w-8 bg-champagne-500" />
-                <span>Core Legal &amp; Regulatory Divisions</span>
+                <span>{badge || 'Core Legal & Regulatory Divisions'}</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-midnight-900 tracking-tight mb-3">
-                Specialized Practice Areas
+                {heading || 'Specialized Practice Areas'}
               </h2>
               <p className="text-charcoal-600 text-base sm:text-[17px] leading-relaxed">
-                Structured representation and regulatory compliance across our 20 specialized practice areas grounded in Bangladesh statutory law.
+                {description ||
+                  'Structured representation and regulatory compliance across our 20 specialized practice areas grounded in Bangladesh statutory law.'}
               </p>
             </div>
 

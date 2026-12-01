@@ -1,53 +1,32 @@
 import type { MetadataRoute } from 'next';
-import { FALLBACK_SERVICES, FALLBACK_TEAM_MEMBERS } from '@/lib/defaults';
+import {
+  FALLBACK_BLOG_CATEGORIES,
+  FALLBACK_SERVICES,
+  FALLBACK_TEAM_MEMBERS,
+} from '@/lib/defaults';
 import { fetchPublicSiteData } from '@/lib/serverData';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://taxvatlawaid.com';
   const now = new Date();
 
-  // Core static landing & conversion pages
   const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/`,
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/services`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/booking`,
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/insights`,
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.85,
-    },
+    { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/services`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
+    { url: `${baseUrl}/booking`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/blog`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
   ];
 
   let services = FALLBACK_SERVICES;
-  let articles: Array<{ slug: string; updatedAt?: string | Date; publishedAt?: string | Date }> = [];
+  let articles: Array<{
+    slug: string;
+    isPublished?: boolean;
+    updatedAt?: string | Date;
+    publishedAt?: string | Date;
+  }> = [];
+  let categories = FALLBACK_BLOG_CATEGORIES;
   let teamMembers = FALLBACK_TEAM_MEMBERS;
 
   try {
@@ -56,7 +35,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       services = siteData.services;
     }
     if (siteData.articles && siteData.articles.length > 0) {
-      articles = siteData.articles;
+      articles = siteData.articles.filter((a) => a.isPublished !== false);
+    }
+    if (siteData.blogCategories && siteData.blogCategories.length > 0) {
+      categories = siteData.blogCategories;
     }
     if (siteData.team && siteData.team.length > 0) {
       teamMembers = siteData.team;
@@ -65,7 +47,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.warn('[sitemap] Failed to fetch live database data, using fallbacks:', error);
   }
 
-  // Dynamic Service pages
   const serviceRoutes: MetadataRoute.Sitemap = services.map((svc) => ({
     url: `${baseUrl}/services/${svc.slug}`,
     lastModified: now,
@@ -73,7 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  // Dynamic Lawyer Profile pages
   const lawyerRoutes: MetadataRoute.Sitemap = teamMembers.map((lawyer) => ({
     url: `${baseUrl}/lawyers/${lawyer.slug}`,
     lastModified: now,
@@ -81,13 +61,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  // Dynamic Article / Insight pages
-  const articleRoutes: MetadataRoute.Sitemap = articles.map((art) => ({
-    url: `${baseUrl}/insights/${art.slug}`,
-    lastModified: art.updatedAt ? new Date(art.updatedAt) : (art.publishedAt ? new Date(art.publishedAt) : now),
-    changeFrequency: 'monthly',
+  const categoryRoutes: MetadataRoute.Sitemap = categories.map((cat) => ({
+    url: `${baseUrl}/blog/category/${encodeURIComponent(cat.slug)}`,
+    lastModified: now,
+    changeFrequency: 'weekly',
     priority: 0.75,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...lawyerRoutes, ...articleRoutes];
+  const blogRoutes: MetadataRoute.Sitemap = articles.map((art) => ({
+    url: `${baseUrl}/blog/${art.slug}`,
+    lastModified: art.updatedAt
+      ? new Date(art.updatedAt)
+      : art.publishedAt
+      ? new Date(art.publishedAt)
+      : now,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  return [
+    ...staticRoutes,
+    ...serviceRoutes,
+    ...lawyerRoutes,
+    ...categoryRoutes,
+    ...blogRoutes,
+  ];
 }

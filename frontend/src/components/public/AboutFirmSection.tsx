@@ -66,10 +66,10 @@ export function AboutFirmSection({ content }: AboutFirmSectionProps) {
             <RevealOnScroll delayMs={350} direction="up">
               <div className="pt-3 flex flex-wrap items-center gap-6">
                 <Link
-                  href="/about"
+                  href={content.aboutCtaLink || '/about'}
                   className="inline-flex items-center gap-2 text-sm font-semibold text-midnight-900 hover:text-champagne-700 transition-colors group"
                 >
-                  <span>Read Firm Profile, Vision &amp; Mission</span>
+                  <span>{content.aboutCtaText || 'Read Firm Profile, Vision & Mission'}</span>
                   <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform text-champagne-600" />
                 </Link>
               </div>
@@ -85,7 +85,7 @@ export function AboutFirmSection({ content }: AboutFirmSectionProps) {
                     <ImageReveal delayMs={150} durationMs={1100} className="aspect-[4/3]">
                       <img
                         src={content.images?.aboutSection || '/images/about-chamber.jpg'}
-                        alt="Architectural Corporate Law Atrium"
+                        alt={content.aboutImageAlt || 'Architectural Corporate Law Atrium'}
                         className="h-full w-full object-cover object-center transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
                       />
                     </ImageReveal>

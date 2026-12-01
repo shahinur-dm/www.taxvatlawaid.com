@@ -14,6 +14,7 @@ export default function AdminContentPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [counselPhotoPreview, setCounselPhotoPreview] = useState<string>('');
+  const [aboutPhotoPreview, setAboutPhotoPreview] = useState<string>('');
 
   useEffect(() => {
     async function load() {
@@ -60,22 +61,64 @@ export default function AdminContentPage() {
     reader.readAsDataURL(file);
   };
 
+  const handleAboutImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type.toLowerCase())) {
+      toast.error('Please select a JPG, JPEG, PNG, or WebP image.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Image size must be under 5MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const b64 = event.target?.result as string;
+      setAboutPhotoPreview(b64);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleResetAboutImage = async () => {
+    try {
+      const res = await api.post<{ success: boolean; data?: { currentUrl?: string } }>(
+        '/admin/site-images/reset',
+        { sectionKey: 'aboutSection' }
+      );
+      const resetUrl = res.data?.data?.currentUrl || '/images/about-chamber.jpg';
+      setAboutPhotoPreview('');
+      setContent((prev) => ({
+        ...prev,
+        images: { ...(prev.images || {}), aboutSection: resetUrl },
+      }));
+      toast.success('About Us image reset to default.');
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to reset About Us image.'));
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
       const updatedImages = { ...(content.images || {}) };
       if (counselPhotoPreview && counselPhotoPreview.startsWith('data:image/')) {
-        try {
-          const imgRes = await api.post<{ success: boolean; url: string }>('/site-images/upload', {
-            sectionKey: 'counselProfile',
-            imageBase64: counselPhotoPreview,
-          });
-          if (imgRes.data?.url) {
-            updatedImages.counselProfile = imgRes.data.url;
-          }
-        } catch {
-          // ignore upload error, fall back to payload images
+        const imgRes = await api.post<{ success: boolean; url: string }>('/admin/site-images/upload', {
+          sectionKey: 'counselProfile',
+          imageBase64: counselPhotoPreview,
+        });
+        if (imgRes.data?.url) {
+          updatedImages.counselProfile = imgRes.data.url;
+        }
+      }
+      if (aboutPhotoPreview && aboutPhotoPreview.startsWith('data:image/')) {
+        const imgRes = await api.post<{ success: boolean; url: string }>('/admin/site-images/upload', {
+          sectionKey: 'aboutSection',
+          imageBase64: aboutPhotoPreview,
+        });
+        if (imgRes.data?.url) {
+          updatedImages.aboutSection = imgRes.data.url;
         }
       }
 
@@ -96,6 +139,7 @@ export default function AdminContentPage() {
         aboutHeading: content.aboutHeading,
         aboutDescription: content.aboutDescription,
         aboutVision: content.aboutVision,
+        aboutImageAlt: content.aboutImageAlt,
         contactPhone: content.contactPhone,
         contactWhatsapp: content.contactWhatsapp,
         contactEmail: content.contactEmail,
@@ -116,7 +160,8 @@ export default function AdminContentPage() {
       }>('/admin/content', payload);
       setContent({ ...FALLBACK_CONTENT, ...res.data.data });
       setCounselPhotoPreview('');
-      toast.success('Website content and lawyer image saved successfully!');
+      setAboutPhotoPreview('');
+      toast.success('Website content and images saved successfully!');
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Failed to save website content.'));
     } finally {
@@ -259,6 +304,65 @@ export default function AdminContentPage() {
                 }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
+            </div>
+
+            {/* About Us Section Image Management (Fix) */}
+            <div className="mt-4 p-5 rounded-xl border border-slate-200 bg-slate-50/80 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-champagne-600" />
+                  About Us Section Featured Image
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Architectural chamber photography displayed on the right side of the About Us section (4:3 ratio, max 5MB)
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center gap-5">
+                <div className="w-44 aspect-[4/3] rounded-lg overflow-hidden border border-slate-300 shadow-sm bg-slate-900 shrink-0">
+                  <img
+                    src={aboutPhotoPreview || content.images?.aboutSection || '/images/about-chamber.jpg'}
+                    alt={content.aboutImageAlt || 'About Us Chamber Image'}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="flex-1 w-full space-y-3">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                      About Image Alt Text
+                    </label>
+                    <input
+                      value={content.aboutImageAlt || ''}
+                      onChange={(e) => setContent({ ...content, aboutImageAlt: e.target.value })}
+                      placeholder="Architectural Corporate Law Atrium"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <label className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0B1528] hover:bg-navy-900 text-white rounded-lg text-xs font-semibold cursor-pointer shadow transition">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Upload / Replace About Image</span>
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                        onChange={handleAboutImageUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={handleResetAboutImage}
+                      className="px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700"
+                    >
+                      Reset Default
+                    </button>
+                    {aboutPhotoPreview && (
+                      <span className="text-xs text-emerald-600 font-semibold">
+                        ✓ New preview ready (Click Save Changes below)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Our Lawyer / Lead Counsel Chamber Photo Management */}

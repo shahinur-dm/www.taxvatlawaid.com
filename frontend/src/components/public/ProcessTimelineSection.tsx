@@ -21,14 +21,15 @@ export function ProcessTimelineSection({ content }: ProcessTimelineSectionProps)
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2.5 text-champagne-600 text-xs font-bold uppercase tracking-[0.18em] mb-3">
                 <span className="h-px w-8 bg-champagne-500" />
-                <span>Disciplined Engagement Methodology</span>
+                <span>{content.processBadge || 'Disciplined Engagement Methodology'}</span>
               </div>
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-midnight-900 tracking-tight">
-                Six-Step Client Service Process
+                {content.processHeading || 'Six-Step Client Service Process'}
               </h2>
             </div>
             <p className="text-sm sm:text-base text-charcoal-600 max-w-md leading-relaxed">
-              Every matter follows a transparent, documented legal workflow from initial document review through formal filing, representation, and deadline closure.
+              {content.processDescription ||
+                'Every matter follows a transparent, documented legal workflow from initial document review through formal filing, representation, and deadline closure.'}
             </p>
           </div>
         </RevealOnScroll>

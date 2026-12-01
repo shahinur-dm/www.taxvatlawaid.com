@@ -14,8 +14,13 @@ import {
   Phone,
   X,
 } from 'lucide-react';
-import { FALLBACK_SERVICES } from '@/lib/defaults';
-import { PublicSettings, ServiceItem, WebsiteContentData } from '@/types';
+import { FALLBACK_NAVIGATION_ITEMS, FALLBACK_SERVICES } from '@/lib/defaults';
+import {
+  NavigationMenuItem,
+  PublicSettings,
+  ServiceItem,
+  WebsiteContentData,
+} from '@/types';
 import { AnnouncementBanner } from './AnnouncementBanner';
 import { TaxAidBrand } from './TaxAidBrand';
 
@@ -23,6 +28,7 @@ interface SiteHeaderProps {
   content: WebsiteContentData;
   settings: PublicSettings;
   services?: ServiceItem[];
+  navigation?: NavigationMenuItem[];
   transparentOverHero?: boolean;
 }
 
@@ -30,16 +36,25 @@ export function SiteHeader({
   content,
   settings,
   services,
+  navigation,
   transparentOverHero = false,
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobilePracticeOpen, setMobilePracticeOpen] = useState(false);
-  const [practiceMenuOpen, setPracticeMenuOpen] = useState(false);
+  const [openMobileDropdownId, setOpenMobileDropdownId] = useState<string | null>(null);
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const dropdownTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const divisions = services && services.length > 0 ? services : FALLBACK_SERVICES;
+  const navItems = (
+    navigation && navigation.length > 0 ? navigation : FALLBACK_NAVIGATION_ITEMS
+  )
+    .filter((item) => item.isActive !== false)
+    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+  const desktopItems = navItems.filter((item) => item.showInDesktop !== false);
+  const mobileItems = navItems.filter((item) => item.showInMobile !== false);
 
   useEffect(() => {
     let ticking = false;
@@ -59,7 +74,7 @@ export function SiteHeader({
 
   useEffect(() => {
     setMobileOpen(false);
-    setPracticeMenuOpen(false);
+    setOpenDropdownId(null);
   }, [pathname]);
 
   const isTransparent = transparentOverHero && !scrolled;
@@ -71,15 +86,24 @@ export function SiteHeader({
     process.env.NEXT_PUBLIC_LANDING_PAGE_URL ||
     'https://wwwtaxvatlawaidcomlandingpage.vercel.app/';
 
-  const openDropdown = () => {
+  const openDropdown = (id: string) => {
     if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
-    setPracticeMenuOpen(true);
+    setOpenDropdownId(id);
   };
 
   const closeDropdown = () => {
     dropdownTimerRef.current = setTimeout(() => {
-      setPracticeMenuOpen(false);
+      setOpenDropdownId(null);
     }, 150);
+  };
+
+  const isRouteActive = (item: NavigationMenuItem) => {
+    if (item.url === '/') return pathname === '/';
+    if (item.url.startsWith('/#') || item.url.startsWith('#') || item.linkType === 'external') {
+      return false;
+    }
+    if (item.useServicesDropdown && pathname.startsWith('/services')) return true;
+    return pathname === item.url || pathname.startsWith(`${item.url}/`);
   };
 
   const navLinkClass = (active: boolean) =>
@@ -190,98 +214,143 @@ export function SiteHeader({
             aria-label="Primary Navigation"
             className="hidden lg:flex items-center gap-5 xl:gap-6"
           >
-            <Link href="/" className={navLinkClass(pathname === '/')}>
-              Home
-            </Link>
-            <Link href="/about" className={navLinkClass(pathname === '/about')}>
-              About Us
-            </Link>
+            {desktopItems.map((item) => {
+              const hasDropdown =
+                item.useServicesDropdown ||
+                item.isDropdown ||
+                (Array.isArray(item.children) && item.children.length > 0);
+              const isOpen = openDropdownId === item.id;
+              const active = isRouteActive(item);
 
-            {/* Practice Areas Dropdown */}
-            <div
-              className="relative"
-              onMouseEnter={openDropdown}
-              onMouseLeave={closeDropdown}
-            >
-              <button
-                type="button"
-                onClick={() => setPracticeMenuOpen((v) => !v)}
-                aria-expanded={practiceMenuOpen}
-                className={`inline-flex items-center gap-1 ${navLinkClass(
-                  pathname.startsWith('/services')
-                )}`}
-              >
-                <span>Practice Areas</span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                    practiceMenuOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+              if (hasDropdown) {
+                return (
+                  <div
+                    key={item.id}
+                    className="relative"
+                    onMouseEnter={() => openDropdown(item.id)}
+                    onMouseLeave={closeDropdown}
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenDropdownId((curr) => (curr === item.id ? null : item.id))
+                      }
+                      aria-expanded={isOpen}
+                      className={`inline-flex items-center gap-1 ${navLinkClass(active)}`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
 
-              {practiceMenuOpen && (
-                <div
-                  onMouseEnter={openDropdown}
-                  onMouseLeave={closeDropdown}
-                  className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[480px] z-50"
-                >
-                  <div className="bg-white rounded-lg border border-ivory-300 shadow-2xl shadow-midnight-900/15 overflow-hidden text-charcoal-800">
-                    <div className="px-5 py-3 bg-ivory-100 border-b border-ivory-300 flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-midnight-900">
-                        20 Practice Divisions &amp; Services
-                      </span>
-                      <Link
-                        href="/services"
-                        className="text-xs font-semibold text-champagne-700 hover:text-midnight-900 inline-flex items-center gap-1"
+                    {isOpen && item.useServicesDropdown && (
+                      <div
+                        onMouseEnter={() => openDropdown(item.id)}
+                        onMouseLeave={closeDropdown}
+                        className="absolute left-1/2 -translate-x-1/2 top-full pt-3 w-[480px] z-50"
                       >
-                        <span>All Services</span>
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    </div>
-                    <div className="p-2 divide-y divide-ivory-200 max-h-[380px] overflow-y-auto">
-                      {divisions.map((svc, idx) => (
-                        <Link
-                          key={svc.slug}
-                          href={`/services/${svc.slug}`}
-                          className="flex items-start gap-3 px-3 py-2.5 rounded-md hover:bg-ivory-100 transition-colors group"
-                        >
-                          <span className="text-[11px] font-serif font-semibold text-champagne-600 pt-0.5 tabular-nums">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-midnight-900 group-hover:text-champagne-700 transition-colors">
-                              {svc.title}
-                            </div>
-                            <div className="text-[11px] text-charcoal-500 line-clamp-1">
-                              {svc.categoryTag} · {svc.divisionBadge}
-                            </div>
+                        <div className="bg-white rounded-lg border border-ivory-300 shadow-2xl shadow-midnight-900/15 overflow-hidden text-charcoal-800">
+                          <div className="px-5 py-3 bg-ivory-100 border-b border-ivory-300 flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-midnight-900">
+                              20 Practice Divisions &amp; Services
+                            </span>
+                            <Link
+                              href="/services"
+                              className="text-xs font-semibold text-champagne-700 hover:text-midnight-900 inline-flex items-center gap-1"
+                            >
+                              <span>All Services</span>
+                              <ArrowRight className="h-3 w-3" />
+                            </Link>
                           </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+                          <div className="p-2 divide-y divide-ivory-200 max-h-[380px] overflow-y-auto">
+                            {divisions.map((svc, idx) => (
+                              <Link
+                                key={svc.slug}
+                                href={`/services/${svc.slug}`}
+                                className="flex items-start gap-3 px-3 py-2.5 rounded-md hover:bg-ivory-100 transition-colors group"
+                              >
+                                <span className="text-[11px] font-serif font-semibold text-champagne-600 pt-0.5 tabular-nums">
+                                  {String(idx + 1).padStart(2, '0')}
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-semibold text-midnight-900 group-hover:text-champagne-700 transition-colors">
+                                    {svc.title}
+                                  </div>
+                                  <div className="text-[11px] text-charcoal-500 line-clamp-1">
+                                    {svc.categoryTag} · {svc.divisionBadge}
+                                  </div>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
-            <Link href="/services" className={navLinkClass(pathname === '/services')}>
-              Our Services
-            </Link>
-            <Link href="/#process" className={navLinkClass(false)}>
-              Our Process
-            </Link>
-            <Link
-              href="/insights"
-              className={navLinkClass(pathname.startsWith('/insights'))}
-            >
-              Insights
-            </Link>
-            <Link href="/#faq" className={navLinkClass(false)}>
-              FAQ
-            </Link>
-            <Link href="/contact" className={navLinkClass(pathname === '/contact')}>
-              Contact
-            </Link>
+                    {isOpen &&
+                      !item.useServicesDropdown &&
+                      Array.isArray(item.children) &&
+                      item.children.length > 0 && (
+                        <div
+                          onMouseEnter={() => openDropdown(item.id)}
+                          onMouseLeave={closeDropdown}
+                          className="absolute left-0 top-full pt-3 w-64 z-50"
+                        >
+                          <div className="bg-white rounded-lg border border-ivory-300 shadow-2xl shadow-midnight-900/15 overflow-hidden text-charcoal-800 p-2 divide-y divide-ivory-200">
+                            {item.children.map((child, idx) =>
+                              child.linkType === 'external' ||
+                              child.url.startsWith('http') ? (
+                                <a
+                                  key={child.id || idx}
+                                  href={child.url}
+                                  target={child.openInNewTab ? '_blank' : undefined}
+                                  rel={
+                                    child.openInNewTab ? 'noopener noreferrer' : undefined
+                                  }
+                                  className="block px-3.5 py-2.5 text-xs font-semibold text-midnight-900 hover:bg-ivory-100 hover:text-champagne-700 rounded transition-colors"
+                                >
+                                  {child.label}
+                                </a>
+                              ) : (
+                                <Link
+                                  key={child.id || idx}
+                                  href={child.url}
+                                  className="block px-3.5 py-2.5 text-xs font-semibold text-midnight-900 hover:bg-ivory-100 hover:text-champagne-700 rounded transition-colors"
+                                >
+                                  {child.label}
+                                </Link>
+                              )
+                            )}
+                          </div>
+                        </div>
+                      )}
+                  </div>
+                );
+              }
+
+              if (item.linkType === 'external' || item.url.startsWith('http')) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.url}
+                    target={item.openInNewTab ? '_blank' : undefined}
+                    rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+                    className={navLinkClass(false)}
+                  >
+                    {item.label}
+                  </a>
+                );
+              }
+
+              return (
+                <Link key={item.id} href={item.url} className={navLinkClass(active)}>
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* CTA + Mobile Menu Toggle */}
@@ -332,85 +401,108 @@ export function SiteHeader({
       {mobileOpen && (
         <div className="lg:hidden bg-white border-b border-ivory-300 shadow-2xl max-h-[82vh] overflow-y-auto text-midnight-900">
           <div className="px-5 py-5 space-y-1">
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              Home
-            </Link>
-            <Link
-              href="/about"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              About Us
-            </Link>
+            {mobileItems.map((item) => {
+              const hasDropdown =
+                item.useServicesDropdown ||
+                item.isDropdown ||
+                (Array.isArray(item.children) && item.children.length > 0);
+              const mobileExpanded = openMobileDropdownId === item.id;
 
-            <div className="border-b border-ivory-200">
-              <button
-                type="button"
-                onClick={() => setMobilePracticeOpen((v) => !v)}
-                className="w-full flex items-center justify-between py-2.5 text-sm font-semibold"
-              >
-                <span>Practice Areas</span>
-                <ChevronDown
-                  className={`h-4 w-4 transition-transform ${
-                    mobilePracticeOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-              {mobilePracticeOpen && (
-                <div className="pb-3 pl-3 space-y-1.5">
-                  {divisions.map((svc) => (
-                    <Link
-                      key={svc.slug}
-                      href={`/services/${svc.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                      className="block py-1.5 text-xs font-medium text-charcoal-600 hover:text-midnight-900"
+              if (hasDropdown) {
+                return (
+                  <div key={item.id} className="border-b border-ivory-200">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenMobileDropdownId((curr) =>
+                          curr === item.id ? null : item.id
+                        )
+                      }
+                      className="w-full flex items-center justify-between py-2.5 text-sm font-semibold"
                     >
-                      {svc.title}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${
+                          mobileExpanded ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {mobileExpanded && item.useServicesDropdown && (
+                      <div className="pb-3 pl-3 space-y-1.5">
+                        {divisions.map((svc) => (
+                          <Link
+                            key={svc.slug}
+                            href={`/services/${svc.slug}`}
+                            onClick={() => setMobileOpen(false)}
+                            className="block py-1.5 text-xs font-medium text-charcoal-600 hover:text-midnight-900"
+                          >
+                            {svc.title}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    {mobileExpanded &&
+                      !item.useServicesDropdown &&
+                      Array.isArray(item.children) && (
+                        <div className="pb-3 pl-3 space-y-1.5">
+                          {item.children.map((child, idx) =>
+                            child.linkType === 'external' ||
+                            child.url.startsWith('http') ? (
+                              <a
+                                key={child.id || idx}
+                                href={child.url}
+                                target={child.openInNewTab ? '_blank' : undefined}
+                                rel={
+                                  child.openInNewTab ? 'noopener noreferrer' : undefined
+                                }
+                                onClick={() => setMobileOpen(false)}
+                                className="block py-1.5 text-xs font-medium text-charcoal-600 hover:text-midnight-900"
+                              >
+                                {child.label}
+                              </a>
+                            ) : (
+                              <Link
+                                key={child.id || idx}
+                                href={child.url}
+                                onClick={() => setMobileOpen(false)}
+                                className="block py-1.5 text-xs font-medium text-charcoal-600 hover:text-midnight-900"
+                              >
+                                {child.label}
+                              </Link>
+                            )
+                          )}
+                        </div>
+                      )}
+                  </div>
+                );
+              }
 
-            <Link
-              href="/services"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              Our Services
-            </Link>
-            <Link
-              href="/#process"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              Our Process
-            </Link>
-            <Link
-              href="/insights"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              Insights &amp; Articles
-            </Link>
-            <Link
-              href="/#faq"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              FAQ
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
-            >
-              Contact
-            </Link>
+              if (item.linkType === 'external' || item.url.startsWith('http')) {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.url}
+                    target={item.openInNewTab ? '_blank' : undefined}
+                    rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
+                  >
+                    {item.label}
+                  </a>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.id}
+                  href={item.url}
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2.5 text-sm font-semibold border-b border-ivory-200"
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
 
             <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <Link

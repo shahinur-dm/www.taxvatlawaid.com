@@ -10,6 +10,8 @@ export default async function HomePage() {
     settings,
     services,
     articles,
+    blogCategories,
+    navigation,
     team,
     gallery,
     heroBanners,
@@ -43,6 +45,8 @@ export default async function HomePage() {
         settings={settings}
         services={services}
         articles={articles}
+        blogCategories={blogCategories}
+        navigation={navigation}
         team={team}
         gallery={gallery}
         heroBanners={heroBanners}

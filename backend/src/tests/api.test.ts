@@ -279,7 +279,12 @@ describe('TaxVat LawAid Backend API Integration Tests', () => {
 
     const publicArticles = await request(app).get('/api/articles');
     assert.equal(publicArticles.status, 200);
-    assert.equal(publicArticles.body.data.length, 1);
+    assert.ok(publicArticles.body.data.length >= 4);
+    assert.ok(
+      publicArticles.body.data.some(
+        (a: any) => a.title === 'Procedural Checklist for Monthly VAT Return Filings'
+      )
+    );
 
     await agent.post('/api/auth/logout');
     const afterLogout = await agent.get('/api/auth/me');

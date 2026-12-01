@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const { content, settings, services } = await fetchPublicSiteData();
+  const { content, settings, services, navigation } = await fetchPublicSiteData();
 
   const contactSchema = {
     '@context': 'https://schema.org',
@@ -85,7 +85,7 @@ export default async function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <SiteHeader content={content} settings={settings} services={services} />
+      <SiteHeader content={content} settings={settings} services={services} navigation={navigation} />
       <main className="flex-1">
         <section className="editorial-grid-dark text-white py-14 sm:py-18 border-b border-champagne-500/30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

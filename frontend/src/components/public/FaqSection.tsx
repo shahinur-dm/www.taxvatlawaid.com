@@ -7,9 +7,12 @@ import { RevealOnScroll } from './RevealOnScroll';
 
 interface FaqSectionProps {
   faqs: FaqItem[];
+  badge?: string;
+  heading?: string;
+  description?: string;
 }
 
-export function FaqSection({ faqs }: FaqSectionProps) {
+export function FaqSection({ faqs, badge, heading, description }: FaqSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -19,13 +22,14 @@ export function FaqSection({ faqs }: FaqSectionProps) {
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 text-champagne-700 text-xs font-bold uppercase tracking-[0.18em] mb-3">
               <HelpCircle className="h-4 w-4" />
-              <span>Common Client Questions</span>
+              <span>{badge || 'Common Client Questions'}</span>
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-midnight-900 tracking-tight mb-3">
-              Frequently Asked Questions
+              {heading || 'Frequently Asked Questions'}
             </h2>
             <p className="text-sm sm:text-base text-charcoal-600 max-w-xl mx-auto">
-              Clear procedural guidance on tax, VAT, customs appeals, RJSC incorporations, and engaging our Dhaka chamber.
+              {description ||
+                'Clear procedural guidance on tax, VAT, customs appeals, RJSC incorporations, and engaging our Dhaka chamber.'}
             </p>
           </div>
         </RevealOnScroll>

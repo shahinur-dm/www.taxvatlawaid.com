@@ -355,6 +355,7 @@ export async function resetSiteImage(
       {
         $set: {
           currentUrl: defaultUrl,
+          imageData: '',
           updatedAt: new Date(),
         },
       },

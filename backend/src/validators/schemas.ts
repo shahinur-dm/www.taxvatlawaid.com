@@ -128,16 +128,33 @@ export const articleSchema = z.object({
   title: z.string().min(5, 'Title must be at least 5 characters').max(200),
   slug: z
     .string()
-    .min(3)
+    .min(2)
     .max(180)
     .regex(/^[a-z0-9-]+$/, 'Slug can only contain lowercase letters, numbers, and hyphens')
     .optional(),
-  category: z.enum(ARTICLE_CATEGORIES),
+  category: z.string().min(2, 'Category is required').max(100),
   summary: z.string().min(10, 'Summary is required').max(600),
-  content: z.string().min(20, 'Article content is required').max(25000),
+  content: z.string().min(20, 'Article content is required').max(60000),
   statutoryReference: z.string().max(400).optional().default(''),
   authorName: z.string().max(120).optional().default('Hossain Ahmed (Khan)'),
+  featuredImage: z.string().optional(),
+  featuredImageAlt: z.string().max(240).optional().default(''),
+  status: z.enum(['draft', 'published', 'scheduled']).optional(),
   isPublished: z.boolean().optional().default(false),
+  publishedAt: z.string().or(z.date()).optional().nullable(),
+  scheduledFor: z.string().or(z.date()).optional().nullable(),
+  seoTitle: z.string().max(160).optional().default(''),
+  seoDescription: z.string().max(320).optional().default(''),
+  primaryKeyword: z.string().max(120).optional().default(''),
+  secondaryKeywords: z.array(z.string().max(100)).optional().default([]),
+  canonicalUrl: z.string().max(500).optional().default(''),
+  ogTitle: z.string().max(160).optional().default(''),
+  ogDescription: z.string().max(320).optional().default(''),
+  ogImage: z.string().max(500).optional().default(''),
+  robotsIndex: z.boolean().optional().default(true),
+  robotsFollow: z.boolean().optional().default(true),
+  seoScore: z.number().min(0).max(100).optional(),
+  readingTimeMinutes: z.number().min(1).max(120).optional(),
 });
 
 export const updateArticleSchema = articleSchema.partial();
@@ -213,6 +230,44 @@ export const updateContentSchema = z.object({
     })
     .optional(),
   images: z.record(z.string()).optional(),
+  aboutImageAlt: z.string().max(240).optional(),
+  aboutCtaText: z.string().max(120).optional(),
+  aboutCtaLink: z.string().max(300).optional(),
+  heroImageAlt: z.string().max(240).optional(),
+  heroPrimaryCtaLink: z.string().max(300).optional(),
+  heroSecondaryCtaLink: z.string().max(300).optional(),
+  counselImageAlt: z.string().max(240).optional(),
+  practiceAreasBadge: z.string().max(140).optional(),
+  practiceAreasHeading: z.string().max(240).optional(),
+  practiceAreasDescription: z.string().max(800).optional(),
+  ourServicesHeading: z.string().max(240).optional(),
+  ourServicesSubheading: z.string().max(800).optional(),
+  processBadge: z.string().max(140).optional(),
+  processHeading: z.string().max(240).optional(),
+  processDescription: z.string().max(800).optional(),
+  faqBadge: z.string().max(140).optional(),
+  faqHeading: z.string().max(240).optional(),
+  faqDescription: z.string().max(800).optional(),
+  contactBadge: z.string().max(140).optional(),
+  contactHeading: z.string().max(240).optional(),
+  contactDescription: z.string().max(800).optional(),
+  sectionVisibility: z
+    .object({
+      hero: z.boolean().optional(),
+      trustBar: z.boolean().optional(),
+      about: z.boolean().optional(),
+      leadCounsel: z.boolean().optional(),
+      team: z.boolean().optional(),
+      practiceAreas: z.boolean().optional(),
+      whyChooseUs: z.boolean().optional(),
+      process: z.boolean().optional(),
+      booking: z.boolean().optional(),
+      blog: z.boolean().optional(),
+      faq: z.boolean().optional(),
+      gallery: z.boolean().optional(),
+      contact: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export const LEAD_STATUS_VALUES = [
@@ -318,6 +373,53 @@ export const updateHeroBannerSettingsSchema = z.object({
   showDots: z.boolean().optional(),
   pauseOnHover: z.boolean().optional(),
 });
+
+export const navigationChildSchema = z.object({
+  label: z.string().min(1, 'Submenu label is required').max(80),
+  url: z.string().min(1, 'Submenu URL is required').max(500),
+  linkType: z.enum(['internal', 'external']).optional().default('internal'),
+  openInNewTab: z.boolean().optional().default(false),
+  isActive: z.boolean().optional().default(true),
+  sortOrder: z.number().int().min(0).max(999).optional().default(0),
+});
+
+export const navigationItemSchema = z.object({
+  label: z.string().min(1, 'Menu label is required').max(80),
+  url: z.string().min(1, 'URL is required').max(500),
+  linkType: z.enum(['internal', 'external', 'dropdown']).optional().default('internal'),
+  openInNewTab: z.boolean().optional().default(false),
+  isActive: z.boolean().optional().default(true),
+  showInDesktop: z.boolean().optional().default(true),
+  showInMobile: z.boolean().optional().default(true),
+  isDropdown: z.boolean().optional().default(false),
+  useServicesDropdown: z.boolean().optional().default(false),
+  children: z.array(navigationChildSchema).optional().default([]),
+  sortOrder: z.number().int().min(0).max(999).optional(),
+});
+
+export const updateNavigationItemSchema = navigationItemSchema.partial();
+
+export const reorderNavigationSchema = z.object({
+  orderedIds: z
+    .array(z.string().regex(/^[a-f\d]{24}$/i, 'Invalid navigation item ID'))
+    .min(1, 'orderedIds is required'),
+});
+
+export const blogCategorySchema = z.object({
+  name: z.string().min(2, 'Category name is required').max(80),
+  slug: z
+    .string()
+    .min(2)
+    .max(100)
+    .regex(/^[a-z0-9-]+$/, 'Slug can only contain lowercase letters, numbers, and hyphens')
+    .optional(),
+  description: z.string().max(300).optional().default(''),
+  sortOrder: z.number().int().min(0).max(999).optional(),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const updateBlogCategorySchema = blogCategorySchema.partial();
+
 
 
 

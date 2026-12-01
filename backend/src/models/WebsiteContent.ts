@@ -36,6 +36,42 @@ export interface IWebsiteContent extends Document {
   aboutDescription: string;
   aboutVision: string;
   aboutMission: string[];
+  aboutImageAlt?: string;
+  aboutCtaText?: string;
+  aboutCtaLink?: string;
+  heroImageAlt?: string;
+  heroPrimaryCtaLink?: string;
+  heroSecondaryCtaLink?: string;
+  counselImageAlt?: string;
+  practiceAreasBadge?: string;
+  practiceAreasHeading?: string;
+  practiceAreasDescription?: string;
+  ourServicesHeading?: string;
+  ourServicesSubheading?: string;
+  processBadge?: string;
+  processHeading?: string;
+  processDescription?: string;
+  faqBadge?: string;
+  faqHeading?: string;
+  faqDescription?: string;
+  contactBadge?: string;
+  contactHeading?: string;
+  contactDescription?: string;
+  sectionVisibility?: {
+    hero?: boolean;
+    trustBar?: boolean;
+    about?: boolean;
+    leadCounsel?: boolean;
+    team?: boolean;
+    practiceAreas?: boolean;
+    whyChooseUs?: boolean;
+    process?: boolean;
+    booking?: boolean;
+    blog?: boolean;
+    faq?: boolean;
+    gallery?: boolean;
+    contact?: boolean;
+  };
   coreValues: string[];
   sixStepProcess: ISixStepItem[];
   whyChooseUs: IWhyChooseItem[];
@@ -141,6 +177,131 @@ const websiteContentSchema = new Schema<IWebsiteContent>(
     aboutMission: {
       type: [String],
       default: [],
+    },
+    aboutImageAlt: {
+      type: String,
+      trim: true,
+      default: 'Architectural Corporate Law Atrium',
+    },
+    aboutCtaText: {
+      type: String,
+      trim: true,
+      default: 'Read Firm Profile, Vision & Mission',
+    },
+    aboutCtaLink: {
+      type: String,
+      trim: true,
+      default: '/about',
+    },
+    heroImageAlt: {
+      type: String,
+      trim: true,
+      default: 'TaxVat LawAid Executive Legal Chamber',
+    },
+    heroPrimaryCtaLink: {
+      type: String,
+      trim: true,
+      default: '#booking',
+    },
+    heroSecondaryCtaLink: {
+      type: String,
+      trim: true,
+      default: '#practice-areas',
+    },
+    counselImageAlt: {
+      type: String,
+      trim: true,
+      default: 'Hossain Ahmed (Khan) - Chamber Briefs & Desk',
+    },
+    practiceAreasBadge: {
+      type: String,
+      trim: true,
+      default: 'Core Legal & Regulatory Divisions',
+    },
+    practiceAreasHeading: {
+      type: String,
+      trim: true,
+      default: 'Specialized Practice Areas',
+    },
+    practiceAreasDescription: {
+      type: String,
+      trim: true,
+      default:
+        'Structured representation and regulatory compliance across our 20 specialized practice areas grounded in Bangladesh statutory law.',
+    },
+    ourServicesHeading: {
+      type: String,
+      trim: true,
+      default: 'Legal, Taxation, VAT, Customs & Corporate Services',
+    },
+    ourServicesSubheading: {
+      type: String,
+      trim: true,
+      default:
+        'Coordinated legal advisory, return preparation, regulatory registration, IP protection, and dispute representation.',
+    },
+    processBadge: {
+      type: String,
+      trim: true,
+      default: 'Disciplined Engagement Methodology',
+    },
+    processHeading: {
+      type: String,
+      trim: true,
+      default: 'Six-Step Client Service Process',
+    },
+    processDescription: {
+      type: String,
+      trim: true,
+      default:
+        'Every matter follows a transparent, documented legal workflow from initial document review through formal filing, representation, and deadline closure.',
+    },
+    faqBadge: {
+      type: String,
+      trim: true,
+      default: 'Common Client Questions',
+    },
+    faqHeading: {
+      type: String,
+      trim: true,
+      default: 'Frequently Asked Questions',
+    },
+    faqDescription: {
+      type: String,
+      trim: true,
+      default:
+        'Clear procedural guidance on tax, VAT, customs appeals, RJSC incorporations, and engaging our Dhaka chamber.',
+    },
+    contactBadge: {
+      type: String,
+      trim: true,
+      default: 'Ramna, Dhaka Chamber',
+    },
+    contactHeading: {
+      type: String,
+      trim: true,
+      default: 'Chamber & Contact Information',
+    },
+    contactDescription: {
+      type: String,
+      trim: true,
+      default:
+        'Reach our Ramna, Dhaka chamber by phone, WhatsApp, email, written inquiry, or schedule an online or in-person consultation.',
+    },
+    sectionVisibility: {
+      hero: { type: Boolean, default: true },
+      trustBar: { type: Boolean, default: true },
+      about: { type: Boolean, default: true },
+      leadCounsel: { type: Boolean, default: true },
+      team: { type: Boolean, default: true },
+      practiceAreas: { type: Boolean, default: true },
+      whyChooseUs: { type: Boolean, default: true },
+      process: { type: Boolean, default: true },
+      booking: { type: Boolean, default: true },
+      blog: { type: Boolean, default: true },
+      faq: { type: Boolean, default: true },
+      gallery: { type: Boolean, default: true },
+      contact: { type: Boolean, default: true },
     },
     coreValues: {
       type: [String],

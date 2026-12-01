@@ -11,10 +11,23 @@ import {
 import { updateContent } from '../controllers/contentController';
 import {
   createArticle,
+  createBlogCategory,
   deleteArticle,
+  deleteBlogCategory,
+  generateAiSeoSuggestions,
   getAdminArticles,
+  getAdminBlogCategories,
   updateArticle,
+  updateBlogCategory,
 } from '../controllers/articleController';
+import {
+  createNavigationItem,
+  deleteNavigationItem,
+  getAdminNavigation,
+  reorderNavigationItems,
+  resetNavigationDefaults,
+  updateNavigationItem,
+} from '../controllers/navigationController';
 import {
   createGalleryItem,
   deleteGalleryItem,
@@ -68,18 +81,23 @@ import {
 } from '../controllers/heroBannerController';
 import {
   articleSchema,
+  blogCategorySchema,
   createHeroBannerSchema,
+  navigationItemSchema,
   reorderHeroBannersSchema,
+  reorderNavigationSchema,
   serviceSchema,
   updateAppointmentNotesSchema,
   updateAppointmentStatusSchema,
   updateArticleSchema,
+  updateBlogCategorySchema,
   updateContentSchema,
   updateHeroBannerSchema,
   updateHeroBannerSettingsSchema,
   updateInquiryStatusSchema,
   updateLeadNotesSchema,
   updateLeadStatusSchema,
+  updateNavigationItemSchema,
   updateServiceSchema,
   updateSettingsSchema,
   uploadImageSchema,
@@ -122,11 +140,29 @@ router.patch('/settings', validateBody(updateSettingsSchema), updateSettings);
 // Content management
 router.patch('/content', validateBody(updateContentSchema), updateContent);
 
-// Insights / Articles management
+// Insights / Blogs & Categories management
 router.get('/articles', getAdminArticles);
 router.post('/articles', validateBody(articleSchema), createArticle);
 router.patch('/articles/:id', validateBody(updateArticleSchema), updateArticle);
 router.delete('/articles/:id', deleteArticle);
+
+router.get('/blogs', getAdminArticles);
+router.post('/blogs', validateBody(articleSchema), createArticle);
+router.post('/blogs/ai-seo', generateAiSeoSuggestions);
+router.get('/blogs/categories', getAdminBlogCategories);
+router.post('/blogs/categories', validateBody(blogCategorySchema), createBlogCategory);
+router.patch('/blogs/categories/:id', validateBody(updateBlogCategorySchema), updateBlogCategory);
+router.delete('/blogs/categories/:id', deleteBlogCategory);
+router.patch('/blogs/:id', validateBody(updateArticleSchema), updateArticle);
+router.delete('/blogs/:id', deleteArticle);
+
+// Navigation Management
+router.get('/navigation', getAdminNavigation);
+router.post('/navigation', validateBody(navigationItemSchema), createNavigationItem);
+router.patch('/navigation/reorder', validateBody(reorderNavigationSchema), reorderNavigationItems);
+router.post('/navigation/reset', resetNavigationDefaults);
+router.patch('/navigation/:id', validateBody(updateNavigationItemSchema), updateNavigationItem);
+router.delete('/navigation/:id', deleteNavigationItem);
 
 // Contact inquiries management
 router.get('/inquiries', getAdminInquiries);

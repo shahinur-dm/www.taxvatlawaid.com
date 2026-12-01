@@ -79,7 +79,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { content, settings, services } = await fetchPublicSiteData();
+  const { content, settings, services, navigation } = await fetchPublicSiteData();
   const service = services.find((s) => s.slug === slug);
 
   if (!service) {
@@ -163,7 +163,7 @@ export default async function ServiceDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <SiteHeader content={content} settings={settings} services={services} />
+      <SiteHeader content={content} settings={settings} services={services} navigation={navigation} />
       <main className="flex-1">
         {/* Editorial Division Header */}
         <section className="editorial-grid-dark text-white py-14 sm:py-20 border-b border-champagne-500/30">

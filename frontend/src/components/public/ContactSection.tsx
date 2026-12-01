@@ -87,14 +87,20 @@ export function ContactSection({ content, settings }: ContactSectionProps) {
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-2.5 text-champagne-600 text-xs font-bold uppercase tracking-[0.18em]">
                   <span className="h-px w-8 bg-champagne-500" />
-                  <span>Chamber &amp; Office Directory</span>
+                  <span>{content.contactBadge || 'Chamber & Office Directory'}</span>
                 </div>
                 <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-midnight-900 tracking-tight">
-                  Connect With Our Dhaka Chamber
+                  {content.contactHeading || 'Connect With Our Dhaka Chamber'}
                 </h2>
                 <p className="text-sm sm:text-base text-charcoal-600 leading-relaxed">
-                  {content.brandName} · Associated Practice:{' '}
-                  <TaxAidBrand />. Reach us in Ramna, Dhaka or schedule an online consultation.
+                  {content.contactDescription ? (
+                    content.contactDescription
+                  ) : (
+                    <>
+                      {content.brandName} · Associated Practice:{' '}
+                      <TaxAidBrand />. Reach us in Ramna, Dhaka or schedule an online consultation.
+                    </>
+                  )}
                 </p>
               </div>
 

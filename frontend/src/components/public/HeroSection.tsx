@@ -78,7 +78,7 @@ export function HeroSection({
         >
           <img
             src={content.images?.heroSection || '/images/hero-chamber.jpg'}
-            alt="TaxVat LawAid Executive Legal Chamber"
+            alt={content.heroImageAlt || 'TaxVat LawAid Executive Legal Chamber'}
             className="h-full w-full object-cover object-center opacity-55"
           />
         </div>
@@ -143,18 +143,18 @@ export function HeroSection({
             <RevealOnScroll delayMs={260} direction="up">
               <div className="flex flex-wrap items-center gap-4 mb-12">
                 <Link
-                  href="#booking"
+                  href={content.heroPrimaryCtaLink || '#booking'}
                   className="btn-hover-sheen inline-flex items-center gap-2.5 bg-champagne-500 hover:bg-champagne-400 text-midnight-950 font-semibold px-7 py-4 rounded transition-all text-sm tracking-wide shadow-xl shadow-black/25 active:scale-[0.98]"
                 >
                   <Calendar className="h-4 w-4" />
-                  <span>Book a Consultation</span>
+                  <span>{content.heroPrimaryCta || 'Book a Consultation'}</span>
                 </Link>
 
                 <Link
-                  href="#practice-areas"
+                  href={content.heroSecondaryCtaLink || '#practice-areas'}
                   className="btn-hover-sheen inline-flex items-center gap-2 border border-white/30 hover:border-champagne-400 hover:bg-white/5 text-white font-medium px-7 py-4 rounded transition-all text-sm tracking-wide"
                 >
-                  <span>Explore Our Expertise</span>
+                  <span>{content.heroSecondaryCta || 'Explore Our Expertise'}</span>
                   <ArrowDownRight className="h-4 w-4 text-champagne-300" />
                 </Link>
               </div>

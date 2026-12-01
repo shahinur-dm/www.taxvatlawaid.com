@@ -95,8 +95,8 @@ export function SiteFooter({ content, services }: SiteFooterProps) {
                 </Link>
               </li>
               <li>
-                <Link href="/insights" className="hover:text-white transition-colors">
-                  Insights &amp; Articles
+                <Link href="/blog" className="hover:text-white transition-colors">
+                  Blog &amp; Articles
                 </Link>
               </li>
               <li>
