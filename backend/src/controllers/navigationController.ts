@@ -110,19 +110,85 @@ export const DEFAULT_NAVIGATION_ITEMS = [
   },
 ];
 
-export async function ensureNavigationInitialized(): Promise<void> {
-  const meta = await NavigationMeta.findOne({ key: 'default' }).lean();
-  if (!meta) {
-    await NavigationMeta.findOneAndUpdate(
-      { key: 'default' },
-      { $setOnInsert: { key: 'default', initialized: true } },
-      { upsert: true, new: true }
-    );
-    const count = await NavigationItem.countDocuments();
-    if (count === 0) {
-      await NavigationItem.insertMany(DEFAULT_NAVIGATION_ITEMS);
+let navInitPromise: Promise<void> | null = null;
+
+async function deduplicateSeededNavigationItems(): Promise<void> {
+  const claimed = await NavigationMeta.findOneAndUpdate(
+    { key: 'default', dedupedRace: { $ne: true } },
+    { $set: { dedupedRace: true } }
+  ).lean();
+
+  if (!claimed) return;
+
+  const allItems: any[] = await NavigationItem.find({})
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
+
+  const defaultKeys = new Set(
+    DEFAULT_NAVIGATION_ITEMS.map((d) => `${d.label}::${d.url}::${d.sortOrder}`)
+  );
+  const seen = new Map<string, number>();
+  const duplicateIds: mongoose.Types.ObjectId[] = [];
+
+  for (const item of allItems) {
+    const key = `${item.label}::${item.url}::${item.sortOrder}`;
+    if (!defaultKeys.has(key)) continue;
+    const createdMs = item.createdAt ? new Date(item.createdAt).getTime() : 0;
+    const firstMs = seen.get(key);
+    if (firstMs === undefined) {
+      seen.set(key, createdMs);
+    } else if (Math.abs(createdMs - firstMs) < 60_000) {
+      duplicateIds.push(item._id);
     }
   }
+
+  if (duplicateIds.length > 0) {
+    await NavigationItem.deleteMany({ _id: { $in: duplicateIds } });
+  }
+}
+
+export async function ensureNavigationInitialized(): Promise<void> {
+  if (navInitPromise) {
+    return navInitPromise;
+  }
+
+  navInitPromise = (async () => {
+    const existingMeta: any = await NavigationMeta.findOne({ key: 'default' }).lean();
+    if (!existingMeta) {
+      let claimed = false;
+      try {
+        await NavigationMeta.create({ key: 'default', initialized: true, dedupedRace: true });
+        claimed = true;
+      } catch (err: any) {
+        if (err?.code !== 11000) {
+          throw err;
+        }
+      }
+
+      if (claimed) {
+        const count = await NavigationItem.countDocuments();
+        if (count === 0) {
+          await NavigationItem.insertMany(DEFAULT_NAVIGATION_ITEMS);
+        }
+      } else {
+        // Wait briefly for the sibling request that won the lock to finish insertMany
+        for (let attempt = 0; attempt < 10; attempt++) {
+          const count = await NavigationItem.countDocuments();
+          if (count > 0) break;
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+      return;
+    }
+
+    if (!existingMeta.dedupedRace) {
+      await deduplicateSeededNavigationItems();
+    }
+  })().finally(() => {
+    navInitPromise = null;
+  });
+
+  return navInitPromise;
 }
 
 export async function getPublicNavigation(
@@ -336,7 +402,7 @@ export async function resetNavigationDefaults(
     const inserted = await NavigationItem.insertMany(DEFAULT_NAVIGATION_ITEMS);
     await NavigationMeta.findOneAndUpdate(
       { key: 'default' },
-      { $set: { initialized: true } },
+      { $set: { initialized: true, dedupedRace: true } },
       { upsert: true }
     );
 

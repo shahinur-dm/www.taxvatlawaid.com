@@ -26,9 +26,19 @@ export async function connectDatabase(): Promise<void> {
       console.log('[DB] Using in-memory MongoDB instance for local development/testing');
     }
 
-    await mongoose.connect(uri, {
-      autoIndex: true,
-    });
+    const connectOnce = () =>
+      mongoose.connect(uri, {
+        autoIndex: true,
+        serverSelectionTimeoutMS: 10000,
+      });
+
+    try {
+      await connectOnce();
+    } catch (firstErr) {
+      console.warn('[DB] Initial MongoDB connection attempt failed, retrying once...', firstErr);
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await connectOnce();
+    }
 
     console.log(`[DB] Connected to MongoDB (${mongoose.connection.name})`);
   })();

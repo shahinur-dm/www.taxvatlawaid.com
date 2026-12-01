@@ -67,12 +67,14 @@ export const NavigationItem =
 export interface INavigationMeta extends Document {
   key: string;
   initialized: boolean;
+  dedupedRace?: boolean;
 }
 
 const navigationMetaSchema = new Schema<INavigationMeta>(
   {
     key: { type: String, default: 'default', unique: true },
     initialized: { type: Boolean, default: true },
+    dedupedRace: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

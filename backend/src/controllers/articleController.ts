@@ -221,32 +221,62 @@ function sanitizeArticleDoc(doc: any) {
   };
 }
 
+let blogInitPromise: Promise<void> | null = null;
+
 export async function ensureBlogCategoriesAndDemoPosts(): Promise<void> {
-  const catCount = await BlogCategory.countDocuments();
-  if (catCount === 0) {
-    await BlogCategory.insertMany(
-      ARTICLE_CATEGORIES.map((name, idx) => ({
-        name,
-        slug: toCleanSeoSlug(name) || `category-${idx}`,
-        description: `Verified statutory updates and compliance briefings on ${name} in Bangladesh.`,
-        sortOrder: idx,
-        isActive: true,
-      }))
-    );
+  if (blogInitPromise) {
+    return blogInitPromise;
   }
 
-  const meta = await BlogMeta.findOne({ key: 'default' }).lean();
-  if (!meta) {
-    await BlogMeta.findOneAndUpdate(
-      { key: 'default' },
-      { $setOnInsert: { key: 'default', initialized: true } },
-      { upsert: true, new: true }
-    );
-    const artCount = await Article.countDocuments();
-    if (artCount === 0) {
-      await Article.insertMany(INITIAL_DEMO_BLOG_POSTS);
+  blogInitPromise = (async () => {
+    const catCount = await BlogCategory.countDocuments();
+    if (catCount === 0) {
+      await BlogCategory.insertMany(
+        ARTICLE_CATEGORIES.map((name, idx) => ({
+          name,
+          slug: toCleanSeoSlug(name) || `category-${idx}`,
+          description: `Verified statutory updates and compliance briefings on ${name} in Bangladesh.`,
+          sortOrder: idx,
+          isActive: true,
+        })),
+        { ordered: false }
+      ).catch((err: any) => {
+        if (err?.code !== 11000 && !Array.isArray(err?.writeErrors)) {
+          throw err;
+        }
+      });
     }
-  }
+
+    const meta = await BlogMeta.findOne({ key: 'default' }).lean();
+    if (!meta) {
+      let claimed = false;
+      try {
+        await BlogMeta.create({ key: 'default', initialized: true });
+        claimed = true;
+      } catch (err: any) {
+        if (err?.code !== 11000) {
+          throw err;
+        }
+      }
+
+      if (claimed) {
+        const artCount = await Article.countDocuments();
+        if (artCount === 0) {
+          await Article.insertMany(INITIAL_DEMO_BLOG_POSTS, { ordered: false }).catch(
+            (err: any) => {
+              if (err?.code !== 11000 && !Array.isArray(err?.writeErrors)) {
+                throw err;
+              }
+            }
+          );
+        }
+      }
+    }
+  })().finally(() => {
+    blogInitPromise = null;
+  });
+
+  return blogInitPromise;
 }
 
 async function generateUniqueSlug(baseSlug: string, excludeId?: string): Promise<string> {
