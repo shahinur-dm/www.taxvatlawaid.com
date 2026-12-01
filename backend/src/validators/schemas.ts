@@ -271,4 +271,53 @@ export const updateSiteImageSchema = z.object({
   currentUrl: z.string().min(1, 'Image URL is required'),
 });
 
+export const HERO_OBJECT_POSITIONS = [
+  'center center',
+  'top center',
+  'bottom center',
+  'left center',
+  'right center',
+] as const;
+
+export const createHeroBannerSchema = z.object({
+  title: z.string().max(160, 'Title cannot exceed 160 characters').optional().default(''),
+  altText: z.string().max(240, 'Alt text cannot exceed 240 characters').optional().default(''),
+  fileName: z.string().max(200).optional().default(''),
+  imageBase64: z.string().min(10, 'Image data or URL is required'),
+  objectPosition: z.enum(HERO_OBJECT_POSITIONS).optional().default('center center'),
+  isActive: z.boolean().optional().default(true),
+  sortOrder: z.number().int().min(0).max(9999).optional(),
+});
+
+export const updateHeroBannerSchema = z.object({
+  title: z.string().max(160, 'Title cannot exceed 160 characters').optional(),
+  altText: z.string().max(240, 'Alt text cannot exceed 240 characters').optional(),
+  fileName: z.string().max(200).optional(),
+  imageBase64: z.string().min(10).optional(),
+  objectPosition: z.enum(HERO_OBJECT_POSITIONS).optional(),
+  isActive: z.boolean().optional(),
+  sortOrder: z.number().int().min(0).max(9999).optional(),
+});
+
+export const reorderHeroBannersSchema = z.object({
+  orderedIds: z
+    .array(z.string().regex(/^[a-f\d]{24}$/i, 'Invalid banner ID format'))
+    .min(1, 'orderedIds must include at least one banner ID'),
+});
+
+export const updateHeroBannerSettingsSchema = z.object({
+  sliderEnabled: z.boolean().optional(),
+  autoplayEnabled: z.boolean().optional(),
+  transitionInterval: z
+    .union([z.literal(3), z.literal(5), z.literal(7), z.literal(10)])
+    .optional(),
+  transitionEffect: z.enum(['fade', 'slide']).optional(),
+  zoomEnabled: z.boolean().optional(),
+  overlayOpacity: z.number().min(0).max(80).optional(),
+  showArrows: z.boolean().optional(),
+  showDots: z.boolean().optional(),
+  pauseOnHover: z.boolean().optional(),
+});
+
+
 

@@ -1,5 +1,7 @@
 import {
   GalleryItem,
+  HeroBannerImageItem,
+  HeroBannerSettingsData,
   PublicSettings,
   ServiceCategory,
   ServiceItem,
@@ -989,4 +991,50 @@ export const FALLBACK_GALLERY_ITEMS: GalleryItem[] = [
     isPublished: true,
   },
 ];
+
+export const FALLBACK_HERO_BANNER_SETTINGS: HeroBannerSettingsData = {
+  sliderEnabled: true,
+  autoplayEnabled: true,
+  transitionInterval: 5,
+  transitionEffect: 'fade',
+  zoomEnabled: true,
+  overlayOpacity: 35,
+  showArrows: true,
+  showDots: true,
+  pauseOnHover: true,
+};
+
+export const FALLBACK_HERO_BANNERS: HeroBannerImageItem[] = [
+  {
+    id: 'hero-fallback-1',
+    title: 'Executive Legal & Taxation Chamber',
+    altText: 'TaxVat LawAid Executive Legal Chamber in Ramna, Dhaka',
+    fileName: 'hero-chamber.jpg',
+    imageUrl: '/images/hero-chamber.jpg',
+    objectPosition: 'center center',
+    sortOrder: 0,
+    isActive: true,
+  },
+  {
+    id: 'hero-fallback-2',
+    title: 'Corporate Law & Regulatory Atrium',
+    altText: 'TaxVat LawAid Corporate Advisory and RJSC Compliance Suite',
+    fileName: 'about-chamber.jpg',
+    imageUrl: '/images/about-chamber.jpg',
+    objectPosition: 'center center',
+    sortOrder: 1,
+    isActive: true,
+  },
+  {
+    id: 'hero-fallback-3',
+    title: 'Senior Counsel Consultation Desk',
+    altText: 'Private Legal Consultation Desk for Direct Tax, VAT and High Court Briefs',
+    fileName: 'counsel-desk.jpg',
+    imageUrl: '/images/counsel-desk.jpg',
+    objectPosition: 'center center',
+    sortOrder: 2,
+    isActive: true,
+  },
+];
+
 

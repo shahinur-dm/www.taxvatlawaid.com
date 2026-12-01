@@ -57,12 +57,26 @@ import { getAdminSettings, updateSettings } from '../controllers/settingsControl
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { validateBody } from '../middleware/validate';
 import {
+  createHeroBanner,
+  deleteHeroBanner,
+  getAdminHeroBanners,
+  getAdminHeroBannerSettings,
+  reorderHeroBanners,
+  resetHeroBannerSettings,
+  updateHeroBanner,
+  updateHeroBannerSettings,
+} from '../controllers/heroBannerController';
+import {
   articleSchema,
+  createHeroBannerSchema,
+  reorderHeroBannersSchema,
   serviceSchema,
   updateAppointmentNotesSchema,
   updateAppointmentStatusSchema,
   updateArticleSchema,
   updateContentSchema,
+  updateHeroBannerSchema,
+  updateHeroBannerSettingsSchema,
   updateInquiryStatusSchema,
   updateLeadNotesSchema,
   updateLeadStatusSchema,
@@ -161,6 +175,20 @@ router.get('/gallery/:id', getAdminGalleryItemById);
 router.post('/gallery', createGalleryItem);
 router.patch('/gallery/:id', updateGalleryItem);
 router.delete('/gallery/:id', deleteGalleryItem);
+
+// Hero Banner & Slider Settings management
+router.get('/hero-banners', getAdminHeroBanners);
+router.post('/hero-banners', validateBody(createHeroBannerSchema), createHeroBanner);
+router.patch('/hero-banners/reorder', validateBody(reorderHeroBannersSchema), reorderHeroBanners);
+router.get('/hero-banners/settings', getAdminHeroBannerSettings);
+router.patch(
+  '/hero-banners/settings',
+  validateBody(updateHeroBannerSettingsSchema),
+  updateHeroBannerSettings
+);
+router.post('/hero-banners/settings/reset', resetHeroBannerSettings);
+router.patch('/hero-banners/:id', validateBody(updateHeroBannerSchema), updateHeroBanner);
+router.delete('/hero-banners/:id', deleteHeroBanner);
 
 export default router;
 

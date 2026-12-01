@@ -12,6 +12,7 @@ import {
   FileEdit,
   Globe,
   Image,
+  Images,
   Inbox,
   LayoutDashboard,
   Loader2,
@@ -33,6 +34,7 @@ interface AdminShellProps {
 const NAV_ITEMS = [
   { label: 'Overview', href: '/admin', icon: LayoutDashboard },
   { label: 'Appointments', href: '/admin/appointments', icon: CalendarCheck },
+  { label: 'Hero Banner', href: '/admin/hero-banner', icon: Images },
   { label: 'Landing Page', href: '/admin/landing-page', icon: Globe },
   { label: 'Team Members', href: '/admin/team', icon: Users },
   { label: 'Photo & Video Gallery', href: '/admin/gallery', icon: Image },

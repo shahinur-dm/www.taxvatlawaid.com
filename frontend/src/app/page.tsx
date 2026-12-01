@@ -5,8 +5,16 @@ import { fetchPublicSiteData } from '@/lib/serverData';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const { content, settings, services, articles, team, gallery } =
-    await fetchPublicSiteData();
+  const {
+    content,
+    settings,
+    services,
+    articles,
+    team,
+    gallery,
+    heroBanners,
+    heroBannerSettings,
+  } = await fetchPublicSiteData();
 
   // FAQPage Schema for the homepage FAQ accordion
   const faqSchema = content.faqs && content.faqs.length > 0 ? {
@@ -37,6 +45,8 @@ export default async function HomePage() {
         articles={articles}
         team={team}
         gallery={gallery}
+        heroBanners={heroBanners}
+        heroBannerSettings={heroBannerSettings}
       />
     </>
   );

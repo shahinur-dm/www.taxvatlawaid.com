@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import {
   ArticleItem,
   GalleryItem,
+  HeroBannerImageItem,
+  HeroBannerSettingsData,
   PublicSettings,
   ServiceCategory,
   ServiceItem,
@@ -33,6 +35,8 @@ interface HomePageClientProps {
   articles?: ArticleItem[];
   team?: TeamMemberItem[];
   gallery?: GalleryItem[];
+  heroBanners?: HeroBannerImageItem[];
+  heroBannerSettings?: HeroBannerSettingsData;
 }
 
 export function HomePageClient({
@@ -42,6 +46,8 @@ export function HomePageClient({
   articles = [],
   team = [],
   gallery = [],
+  heroBanners,
+  heroBannerSettings,
 }: HomePageClientProps) {
   const [preselectedCategory, setPreselectedCategory] = useState<
     ServiceCategory | undefined
@@ -56,7 +62,11 @@ export function HomePageClient({
         transparentOverHero
       />
       <main className="flex-1">
-        <HeroSection content={content} />
+        <HeroSection
+          content={content}
+          heroBanners={heroBanners}
+          heroBannerSettings={heroBannerSettings}
+        />
         <TrustCredibilityBar content={content} />
         <AboutFirmSection content={content} />
         <LeadCounselCard content={content} />

@@ -3,16 +3,31 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDownRight, Calendar, Clock, Shield } from 'lucide-react';
-import { WebsiteContentData } from '@/types';
+import {
+  FALLBACK_HERO_BANNERS,
+  FALLBACK_HERO_BANNER_SETTINGS,
+} from '@/lib/defaults';
+import {
+  HeroBannerImageItem,
+  HeroBannerSettingsData,
+  WebsiteContentData,
+} from '@/types';
+import { HeroBannerSlider } from './HeroBannerSlider';
 import { RevealOnScroll } from './RevealOnScroll';
 import { TaxAidBrand } from './TaxAidBrand';
 import { TextMaskReveal } from './TextMaskReveal';
 
 interface HeroSectionProps {
   content: WebsiteContentData;
+  heroBanners?: HeroBannerImageItem[];
+  heroBannerSettings?: HeroBannerSettingsData;
 }
 
-export function HeroSection({ content }: HeroSectionProps) {
+export function HeroSection({
+  content,
+  heroBanners = FALLBACK_HERO_BANNERS,
+  heroBannerSettings = FALLBACK_HERO_BANNER_SETTINGS,
+}: HeroSectionProps) {
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
@@ -40,6 +55,9 @@ export function HeroSection({ content }: HeroSectionProps) {
     !content.heroHeading.startsWith('Integrated Legal, Taxation, Regulatory')
       ? content.heroHeading
       : 'Strategic Legal Counsel. Trusted Business Protection.';
+
+  const activeBanners = heroBanners.filter((b) => b.isActive !== false);
+  const showSlider = Boolean(heroBannerSettings?.sliderEnabled && activeBanners.length > 0);
 
   // Scroll-linked calculations (subtle & GPU accelerated)
   const bgScale = 1.04 + Math.min(0.08, scrollY * 0.00015);
@@ -88,62 +106,88 @@ export function HeroSection({ content }: HeroSectionProps) {
         }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full will-change-[transform,opacity]"
       >
-        <div className="max-w-3xl">
-          <RevealOnScroll delayMs={60} direction="up">
-            <div className="inline-flex items-center gap-2.5 text-champagne-300 text-xs font-semibold uppercase tracking-[0.2em] mb-6">
-              <span className="h-px w-8 bg-champagne-400" />
-              <span>{content.heroBadge}</span>
-            </div>
-          </RevealOnScroll>
+        <div
+          className={
+            showSlider
+              ? 'grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center'
+              : 'max-w-3xl'
+          }
+        >
+          {/* Preserved Left-Side Hero Content */}
+          <div className={showSlider ? 'lg:col-span-7' : ''}>
+            <RevealOnScroll delayMs={60} direction="up">
+              <div className="inline-flex items-center gap-2.5 text-champagne-300 text-xs font-semibold uppercase tracking-[0.2em] mb-6">
+                <span className="h-px w-8 bg-champagne-400" />
+                <span>{content.heroBadge}</span>
+              </div>
+            </RevealOnScroll>
 
-          {/* Cinematic Mask-Based Heading Reveal */}
-          <div className="mb-6">
-            <TextMaskReveal delayMs={120} durationMs={950} as="h1" className="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-tight leading-[1.08] text-white">
-              {headline}
-            </TextMaskReveal>
+            {/* Cinematic Mask-Based Heading Reveal */}
+            <div className="mb-6">
+              <TextMaskReveal
+                delayMs={120}
+                durationMs={950}
+                as="h1"
+                className="font-serif text-4xl sm:text-5xl lg:text-[3.75rem] font-semibold tracking-tight leading-[1.08] text-white"
+              >
+                {headline}
+              </TextMaskReveal>
+            </div>
+
+            <RevealOnScroll delayMs={200} direction="up">
+              <p className="text-base sm:text-lg text-ivory-200/90 leading-relaxed mb-10 max-w-2xl font-normal">
+                {content.heroDescription}
+              </p>
+            </RevealOnScroll>
+
+            <RevealOnScroll delayMs={260} direction="up">
+              <div className="flex flex-wrap items-center gap-4 mb-12">
+                <Link
+                  href="#booking"
+                  className="btn-hover-sheen inline-flex items-center gap-2.5 bg-champagne-500 hover:bg-champagne-400 text-midnight-950 font-semibold px-7 py-4 rounded transition-all text-sm tracking-wide shadow-xl shadow-black/25 active:scale-[0.98]"
+                >
+                  <Calendar className="h-4 w-4" />
+                  <span>Book a Consultation</span>
+                </Link>
+
+                <Link
+                  href="#practice-areas"
+                  className="btn-hover-sheen inline-flex items-center gap-2 border border-white/30 hover:border-champagne-400 hover:bg-white/5 text-white font-medium px-7 py-4 rounded transition-all text-sm tracking-wide"
+                >
+                  <span>Explore Our Expertise</span>
+                  <ArrowDownRight className="h-4 w-4 text-champagne-300" />
+                </Link>
+              </div>
+            </RevealOnScroll>
+
+            {/* Grounded Chamber Availability Strip */}
+            <RevealOnScroll delayMs={320} direction="up">
+              <div className="pt-7 border-t border-white/15 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs sm:text-[13px] text-ivory-200/80">
+                <div className="inline-flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-champagne-400 shrink-0" />
+                  <span>Chamber Hours: Sun – Thu, 3:00 PM – 8:00 PM (BST)</span>
+                </div>
+                <div className="inline-flex items-center gap-2">
+                  <Shield className="h-4 w-4 text-champagne-400 shrink-0" />
+                  <span>
+                    Associated Practice: <TaxAidBrand darkBg={true} />
+                  </span>
+                </div>
+              </div>
+            </RevealOnScroll>
           </div>
 
-          <RevealOnScroll delayMs={200} direction="up">
-            <p className="text-base sm:text-lg text-ivory-200/90 leading-relaxed mb-10 max-w-2xl font-normal">
-              {content.heroDescription}
-            </p>
-          </RevealOnScroll>
-
-          <RevealOnScroll delayMs={260} direction="up">
-            <div className="flex flex-wrap items-center gap-4 mb-12">
-              <Link
-                href="#booking"
-                className="btn-hover-sheen inline-flex items-center gap-2.5 bg-champagne-500 hover:bg-champagne-400 text-midnight-950 font-semibold px-7 py-4 rounded transition-all text-sm tracking-wide shadow-xl shadow-black/25 active:scale-[0.98]"
-              >
-                <Calendar className="h-4 w-4" />
-                <span>Book a Consultation</span>
-              </Link>
-
-              <Link
-                href="#practice-areas"
-                className="btn-hover-sheen inline-flex items-center gap-2 border border-white/30 hover:border-champagne-400 hover:bg-white/5 text-white font-medium px-7 py-4 rounded transition-all text-sm tracking-wide"
-              >
-                <span>Explore Our Expertise</span>
-                <ArrowDownRight className="h-4 w-4 text-champagne-300" />
-              </Link>
+          {/* Right-Side Dynamic Hero Banner Slider */}
+          {showSlider && (
+            <div className="lg:col-span-5 w-full">
+              <RevealOnScroll delayMs={200} direction="up" durationMs={850}>
+                <HeroBannerSlider
+                  banners={activeBanners}
+                  settings={heroBannerSettings}
+                />
+              </RevealOnScroll>
             </div>
-          </RevealOnScroll>
-
-          {/* Grounded Chamber Availability Strip */}
-          <RevealOnScroll delayMs={320} direction="up">
-            <div className="pt-7 border-t border-white/15 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs sm:text-[13px] text-ivory-200/80">
-              <div className="inline-flex items-center gap-2">
-                <Clock className="h-4 w-4 text-champagne-400 shrink-0" />
-                <span>Chamber Hours: Sun – Thu, 3:00 PM – 8:00 PM (BST)</span>
-              </div>
-              <div className="inline-flex items-center gap-2">
-                <Shield className="h-4 w-4 text-champagne-400 shrink-0" />
-                <span>
-                  Associated Practice: <TaxAidBrand darkBg={true} />
-                </span>
-              </div>
-            </div>
-          </RevealOnScroll>
+          )}
         </div>
       </div>
     </section>

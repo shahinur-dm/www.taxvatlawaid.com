@@ -326,4 +326,41 @@ export interface GalleryItem {
   updatedAt?: string;
 }
 
+export type HeroObjectPosition =
+  | 'center center'
+  | 'top center'
+  | 'bottom center'
+  | 'left center'
+  | 'right center';
+
+export interface HeroBannerImageItem {
+  _id?: string;
+  id: string;
+  imageUrl: string;
+  fileName: string;
+  fileSizeBytes?: number;
+  title: string;
+  altText: string;
+  objectPosition: HeroObjectPosition;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface HeroBannerSettingsData {
+  id?: string;
+  sliderEnabled: boolean;
+  autoplayEnabled: boolean;
+  transitionInterval: 3 | 5 | 7 | 10;
+  transitionEffect: 'fade' | 'slide';
+  zoomEnabled: boolean;
+  overlayOpacity: number;
+  showArrows: boolean;
+  showDots: boolean;
+  pauseOnHover: boolean;
+  updatedAt?: string;
+}
+
+
 

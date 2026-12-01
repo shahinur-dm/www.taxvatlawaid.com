@@ -2,6 +2,10 @@ import { Router } from 'express';
 import { getPublicArticleBySlug, getPublicArticles } from '../controllers/articleController';
 import { getPublicContent } from '../controllers/contentController';
 import { getPublicGalleryItems, getPublicGalleryMedia } from '../controllers/galleryController';
+import {
+  getHeroBannerMedia,
+  getPublicHeroBanners,
+} from '../controllers/heroBannerController';
 import { createInquiry } from '../controllers/inquiryController';
 import { getPublicServices } from '../controllers/serviceController';
 import { getPublicSettings } from '../controllers/settingsController';
@@ -27,6 +31,8 @@ router.get('/team/photo/:id', getPublicTeamMemberPhoto);
 router.get('/team/:slug', getPublicTeamMemberBySlug);
 router.get('/gallery', getPublicGalleryItems);
 router.get('/gallery/media/:id', getPublicGalleryMedia);
+router.get('/hero-banners', getPublicHeroBanners);
+router.get('/hero-banners/media/:id', getHeroBannerMedia);
 router.post('/inquiries', bookingLimiter, validateBody(createInquirySchema), createInquiry);
 
 // Direct compatibility endpoint for Landing Page availability picker

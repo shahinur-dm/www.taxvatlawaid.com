@@ -1,6 +1,8 @@
 import {
   FALLBACK_CONTENT,
   FALLBACK_GALLERY_ITEMS,
+  FALLBACK_HERO_BANNERS,
+  FALLBACK_HERO_BANNER_SETTINGS,
   FALLBACK_SERVICES,
   FALLBACK_SETTINGS,
   FALLBACK_TEAM_MEMBERS,
@@ -8,6 +10,8 @@ import {
 import {
   ArticleItem,
   GalleryItem,
+  HeroBannerImageItem,
+  HeroBannerSettingsData,
   PublicSettings,
   ServiceItem,
   TeamMemberItem,
@@ -65,18 +69,28 @@ export async function fetchPublicSiteData(): Promise<{
   articles: ArticleItem[];
   team: TeamMemberItem[];
   gallery: GalleryItem[];
+  heroBanners: HeroBannerImageItem[];
+  heroBannerSettings: HeroBannerSettingsData;
 }> {
   const backendUrl = getBackendUrl();
   try {
-    const [contentRes, settingsRes, servicesRes, articlesRes, teamRes, galleryRes] =
-      await Promise.all([
-        fetch(`${backendUrl}/api/content`, { cache: 'no-store' }),
-        fetch(`${backendUrl}/api/settings/public`, { cache: 'no-store' }),
-        fetch(`${backendUrl}/api/services`, { cache: 'no-store' }),
-        fetch(`${backendUrl}/api/articles`, { cache: 'no-store' }),
-        fetch(`${backendUrl}/api/team`, { cache: 'no-store' }),
-        fetch(`${backendUrl}/api/gallery`, { cache: 'no-store' }),
-      ]);
+    const [
+      contentRes,
+      settingsRes,
+      servicesRes,
+      articlesRes,
+      teamRes,
+      galleryRes,
+      heroBannersRes,
+    ] = await Promise.all([
+      fetch(`${backendUrl}/api/content`, { cache: 'no-store' }),
+      fetch(`${backendUrl}/api/settings/public`, { cache: 'no-store' }),
+      fetch(`${backendUrl}/api/services`, { cache: 'no-store' }),
+      fetch(`${backendUrl}/api/articles`, { cache: 'no-store' }),
+      fetch(`${backendUrl}/api/team`, { cache: 'no-store' }),
+      fetch(`${backendUrl}/api/gallery`, { cache: 'no-store' }),
+      fetch(`${backendUrl}/api/hero-banners`, { cache: 'no-store' }),
+    ]);
 
     const contentJson = contentRes.ok ? await contentRes.json() : null;
     const settingsJson = settingsRes.ok ? await settingsRes.json() : null;
@@ -84,6 +98,15 @@ export async function fetchPublicSiteData(): Promise<{
     const articlesJson = articlesRes.ok ? await articlesRes.json() : null;
     const teamJson = teamRes.ok ? await teamRes.json() : null;
     const galleryJson = galleryRes.ok ? await galleryRes.json() : null;
+    const heroBannersJson = heroBannersRes.ok ? await heroBannersRes.json() : null;
+
+    // Respect exact array from database when /api/hero-banners succeeds (including [] when all disabled/deleted)
+    const heroBanners = heroBannersJson?.data?.banners
+      ? heroBannersJson.data.banners
+      : FALLBACK_HERO_BANNERS;
+    const heroBannerSettings = heroBannersJson?.data?.settings
+      ? { ...FALLBACK_HERO_BANNER_SETTINGS, ...heroBannersJson.data.settings }
+      : FALLBACK_HERO_BANNER_SETTINGS;
 
     return {
       content: deepMergeContent(FALLBACK_CONTENT, contentJson?.data),
@@ -103,6 +126,8 @@ export async function fetchPublicSiteData(): Promise<{
         Array.isArray(galleryJson?.data) && galleryJson.data.length > 0
           ? galleryJson.data
           : FALLBACK_GALLERY_ITEMS,
+      heroBanners,
+      heroBannerSettings,
     };
   } catch (error) {
     console.error('[SSR fetchPublicSiteData] Error fetching public data from', backendUrl, error);
@@ -113,6 +138,8 @@ export async function fetchPublicSiteData(): Promise<{
       articles: [],
       team: FALLBACK_TEAM_MEMBERS,
       gallery: FALLBACK_GALLERY_ITEMS,
+      heroBanners: FALLBACK_HERO_BANNERS,
+      heroBannerSettings: FALLBACK_HERO_BANNER_SETTINGS,
     };
   }
 }
