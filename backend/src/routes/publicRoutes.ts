@@ -5,6 +5,10 @@ import {
   getPublicBlogCategories,
   getPublicBlogMedia,
 } from '../controllers/articleController';
+import {
+  getBookNowMediaFile,
+  getPublicBookNowLanding,
+} from '../controllers/bookNowController';
 import { getPublicContent } from '../controllers/contentController';
 import { getPublicGalleryItems, getPublicGalleryMedia } from '../controllers/galleryController';
 import {
@@ -44,6 +48,8 @@ router.get('/gallery', getPublicGalleryItems);
 router.get('/gallery/media/:id', getPublicGalleryMedia);
 router.get('/hero-banners', getPublicHeroBanners);
 router.get('/hero-banners/media/:id', getHeroBannerMedia);
+router.get('/book-now', getPublicBookNowLanding);
+router.get('/book-now/media/:id', getBookNowMediaFile);
 router.post('/inquiries', bookingLimiter, validateBody(createInquirySchema), createInquiry);
 
 // Direct compatibility endpoint for Landing Page availability picker

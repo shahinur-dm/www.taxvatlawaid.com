@@ -1,6 +1,7 @@
 import {
   ArticleItem,
   BlogCategoryItem,
+  BookNowLandingSnapshot,
   GalleryItem,
   HeroBannerImageItem,
   HeroBannerSettingsData,
@@ -27,7 +28,97 @@ export const FALLBACK_SETTINGS: PublicSettings = {
   seoDescription:
     'TaxVat LawAid provides integrated legal, income tax, VAT, customs, RJSC company registration, intellectual property, and litigation support in Bangladesh.',
   whatsappDispatchEnabled: true,
-  landingPageUrl: 'https://wwwtaxvatlawaidcomlandingpage.vercel.app/',
+  landingPageUrl: '/book-now',
+};
+
+export const FALLBACK_BOOK_NOW_SNAPSHOT: BookNowLandingSnapshot = {
+  badgeText: 'PRIORITY CHAMBER CONSULTATION • DHAKA',
+  heading: 'Book Your Priority Tax, VAT & Corporate Legal Consultation',
+  subheading:
+    'Dedicated senior counsel representation across Income Tax Act 2023, VAT & SD Act 2012, Customs, RJSC company compliance, BIDA approvals, and High Court writ petitions.',
+  description:
+    'Whether you are responding to an urgent NBR audit notice, scheduling corporate company formation with RJSC, resolving Customs valuation disputes, or preparing for Appellate Tribunal hearings, our chamber team delivers disciplined legal review and actionable counsel.',
+  heroImageUrl: '/images/hero-chamber.jpg',
+  heroImageAlt: 'TaxVat LawAid Executive Legal Chamber in Ramna, Dhaka',
+  primaryCtaLabel: 'Schedule Consultation Slot',
+  primaryCtaLink: '/booking',
+  secondaryCtaLabel: 'Call Chamber Desk',
+  secondaryCtaLink: 'tel:01614446444',
+  galleryEnabled: true,
+  galleryHeading: 'Inside Our Legal & Taxation Chamber',
+  gallerySubheading:
+    'Visual highlights from our Eastern Mansion chamber, client conference desk, and statutory documentation center in Ramna, Dhaka.',
+  galleryImages: [
+    {
+      id: 'bn-gal-1',
+      title: 'Executive Legal & Taxation Chamber',
+      caption: 'Primary consultation suite at 14/7 Eastern Mansion, Pioneer Road, Ramna, Dhaka.',
+      altText: 'TaxVat LawAid Executive Legal Chamber',
+      imageUrl: '/images/hero-chamber.jpg',
+      sortOrder: 0,
+      isVisible: true,
+    },
+    {
+      id: 'bn-gal-2',
+      title: 'Corporate Law & Regulatory Advisory Suite',
+      caption: 'Dedicated workspace for RJSC filings, BIDA registrations, and corporate vetting.',
+      altText: 'Corporate Law and Regulatory Advisory Suite',
+      imageUrl: '/images/about-chamber.jpg',
+      sortOrder: 1,
+      isVisible: true,
+    },
+    {
+      id: 'bn-gal-3',
+      title: 'Senior Counsel Briefing & Strategy Desk',
+      caption: 'Private client review sessions for Appellate Tribunal and High Court mandates.',
+      altText: 'Senior Counsel Consultation Desk',
+      imageUrl: '/images/counsel-desk.jpg',
+      sortOrder: 2,
+      isVisible: true,
+    },
+  ],
+  sections: [
+    {
+      id: 'bn-sec-1',
+      title: 'Comprehensive Revenue & Corporate Brief Review',
+      subtitle: 'DIRECT PARTNER ASSESSMENT',
+      description:
+        'Every Book Now engagement begins with structured scrutiny of your statutory notices, Mushak registers, income tax returns, RJSC records, or import shipping files before a formal legal strategy is finalized.',
+      content:
+        'Income Tax Act, 2023 assessment, audit defense, and TDS reconciliation\nVAT & Mushak 9.1 / 6.3 compliance, rebate protection, and VDS review\nCustoms HS Code classification, valuation upliftment defense, and CEVAT appeals\nRJSC Private Limited formation, share transfer, and BIDA work permit approvals',
+      imageUrl: '/images/about-chamber.jpg',
+      imageAlt: 'TaxVat LawAid Legal Documentation Review',
+      ctaLabel: 'Explore All 20 Practice Divisions',
+      ctaLink: '/services',
+      layout: 'text-left',
+      isVisible: true,
+      sortOrder: 0,
+    },
+    {
+      id: 'bn-sec-2',
+      title: 'Chamber Visit, Video Conference & Document Readiness',
+      subtitle: 'STRUCTURED CLIENT INTAKE',
+      description:
+        'Consult directly with Advocate Hossain Ahmed (Khan) in Ramna, Dhaka during official chamber hours (Sunday – Thursday, 3:00 PM – 8:00 PM BST) or join via encrypted video conference for overseas directors and nonresident investors.',
+      content:
+        'Keep relevant TIN/BIN certificates, recent notice copies, or incorporation papers ready\nImmediate confirmation and priority docket assignment upon consultation booking\nTransparent fee structure discussed upfront before filing or tribunal appearance',
+      imageUrl: '/images/counsel-desk.jpg',
+      imageAlt: 'Senior Counsel Consultation Desk',
+      ctaLabel: 'Book an Appointment Slot',
+      ctaLink: '/booking',
+      layout: 'text-right',
+      isVisible: true,
+      sortOrder: 1,
+    },
+  ],
+  bottomCtaHeading: 'Speak With Senior Counsel Today',
+  bottomCtaDescription:
+    'Reserve a dedicated 30-minute consultation slot or contact our Ramna chamber desk directly for urgent revenue, tribunal, or corporate matters.',
+  bottomCtaLabel: 'Proceed to Appointment Scheduler',
+  bottomCtaLink: '/booking',
+  seoTitle: 'Book Now — Priority Legal, Tax & VAT Consultation | TaxVat LawAid',
+  seoDescription:
+    'Book priority legal, Income Tax, VAT, Customs, and RJSC corporate compliance consultations with TaxVat LawAid in Dhaka, Bangladesh.',
 };
 
 export const FALLBACK_CONTENT: WebsiteContentData = {

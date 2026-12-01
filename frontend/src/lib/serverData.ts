@@ -1,5 +1,6 @@
 import {
   FALLBACK_BLOG_CATEGORIES,
+  FALLBACK_BOOK_NOW_SNAPSHOT,
   FALLBACK_CONTENT,
   FALLBACK_DEMO_BLOGS,
   FALLBACK_GALLERY_ITEMS,
@@ -13,6 +14,7 @@ import {
 import {
   ArticleItem,
   BlogCategoryItem,
+  BookNowLandingSnapshot,
   GalleryItem,
   HeroBannerImageItem,
   HeroBannerSettingsData,
@@ -226,5 +228,19 @@ export async function fetchPublicTeamMemberBySlug(slug: string): Promise<TeamMem
   } catch {
     const match = FALLBACK_TEAM_MEMBERS.find((m) => m.slug.toLowerCase() === slug.toLowerCase());
     return match || null;
+  }
+}
+
+export async function fetchPublicBookNowLanding(): Promise<BookNowLandingSnapshot> {
+  const backendUrl = getBackendUrl();
+  try {
+    const res = await fetch(`${backendUrl}/api/book-now`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return FALLBACK_BOOK_NOW_SNAPSHOT;
+    const json = await res.json();
+    return json?.data || FALLBACK_BOOK_NOW_SNAPSHOT;
+  } catch {
+    return FALLBACK_BOOK_NOW_SNAPSHOT;
   }
 }

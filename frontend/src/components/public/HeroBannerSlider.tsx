@@ -70,7 +70,6 @@ export function HeroBannerSlider({
     return null;
   }
 
-  const overlayAlpha = Math.min(0.8, Math.max(0, (settings.overlayOpacity ?? 35) / 100));
   const useSlideEffect = settings.transitionEffect === 'slide' && !reducedMotion;
   const activeSlide = activeSlides[currentIndex] || activeSlides[0];
 
@@ -111,10 +110,7 @@ export function HeroBannerSlider({
       onTouchEnd={handleTouchEnd}
       className={`group relative w-full ${
         isPreview ? 'aspect-[16/10]' : 'aspect-[4/3] sm:aspect-[16/10] lg:aspect-[5/4]'
-      } overflow-hidden rounded-2xl bg-midnight-950/60 select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400/60`}
-      style={{
-        boxShadow: '0 24px 60px -15px rgba(5, 10, 20, 0.75)',
-      }}
+      } overflow-hidden rounded-2xl select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne-400/60`}
     >
       {/* Hairline subtle gold accent ring without harsh boxy border */}
       <div
@@ -205,26 +201,9 @@ export function HeroBannerSlider({
         </div>
       )}
 
-      {/* Configurable Dark Navy Overlay & Soft Feathered Edge Gradients */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
-        style={{
-          backgroundColor: `rgba(10, 18, 32, ${overlayAlpha})`,
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-midnight-950/90 via-transparent to-midnight-950/30"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-midnight-950/55 via-transparent to-midnight-950/25"
-      />
-
       {/* Subtle Slide Caption & Top Control Bar */}
       {activeSlide?.title && (
-        <div className="pointer-events-none absolute bottom-11 sm:bottom-12 left-5 right-5 z-20">
+        <div className="pointer-events-none absolute bottom-11 sm:bottom-12 left-5 right-5 z-20 drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
           <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne-300/95 mb-1">
             <span className="h-px w-4 bg-champagne-400/80" />
             <span>Chamber Visuals</span>

@@ -420,6 +420,61 @@ export const blogCategorySchema = z.object({
 
 export const updateBlogCategorySchema = blogCategorySchema.partial();
 
+export const bookNowGalleryItemSchema = z.object({
+  id: z.string().min(1).max(100),
+  title: z.string().max(160).optional().default(''),
+  caption: z.string().max(400).optional().default(''),
+  altText: z.string().max(240).optional().default(''),
+  imageUrl: z.string().min(1).max(1000),
+  sortOrder: z.number().int().min(0).max(999).optional().default(0),
+  isVisible: z.boolean().optional().default(true),
+});
+
+export const bookNowSectionSchema = z.object({
+  id: z.string().min(1).max(100),
+  title: z.string().min(1, 'Section title is required').max(200),
+  subtitle: z.string().max(200).optional().default(''),
+  description: z.string().min(1, 'Section description is required').max(4000),
+  content: z.string().max(6000).optional().default(''),
+  imageUrl: z.string().max(1000).optional().default(''),
+  imageAlt: z.string().max(240).optional().default(''),
+  ctaLabel: z.string().max(120).optional().default(''),
+  ctaLink: z.string().max(500).optional().default(''),
+  layout: z.enum(['text-left', 'text-right', 'full-width']).optional().default('text-left'),
+  isVisible: z.boolean().optional().default(true),
+  sortOrder: z.number().int().min(0).max(999).optional().default(0),
+});
+
+export const bookNowSnapshotSchema = z.object({
+  badgeText: z.string().max(160).optional().default(''),
+  heading: z.string().min(3, 'Heading is required').max(240),
+  subheading: z.string().max(320).optional().default(''),
+  description: z.string().max(3000).optional().default(''),
+  heroImageUrl: z.string().max(1000).optional().default('/images/hero-chamber.jpg'),
+  heroImageAlt: z.string().max(240).optional().default(''),
+  primaryCtaLabel: z.string().max(120).optional().default('Book an Appointment'),
+  primaryCtaLink: z.string().max(500).optional().default('/booking'),
+  secondaryCtaLabel: z.string().max(120).optional().default('Call Chamber Desk'),
+  secondaryCtaLink: z.string().max(500).optional().default('tel:01614446444'),
+  galleryEnabled: z.boolean().optional().default(true),
+  galleryHeading: z.string().max(200).optional().default(''),
+  gallerySubheading: z.string().max(400).optional().default(''),
+  galleryImages: z.array(bookNowGalleryItemSchema).optional().default([]),
+  sections: z.array(bookNowSectionSchema).optional().default([]),
+  bottomCtaHeading: z.string().max(240).optional().default(''),
+  bottomCtaDescription: z.string().max(1000).optional().default(''),
+  bottomCtaLabel: z.string().max(120).optional().default('Schedule Consultation'),
+  bottomCtaLink: z.string().max(500).optional().default('/booking'),
+  seoTitle: z.string().max(160).optional().default(''),
+  seoDescription: z.string().max(320).optional().default(''),
+});
+
+export const bookNowMediaUploadSchema = z.object({
+  imageData: z.string().min(20, 'Valid base64 image data is required'),
+  fileName: z.string().max(200).optional().default('landing-image.jpg'),
+});
+
+
 
 
 

@@ -452,5 +452,64 @@ export interface HeroBannerSettingsData {
   updatedAt?: string;
 }
 
+export interface BookNowGalleryImage {
+  id: string;
+  title: string;
+  caption?: string;
+  altText?: string;
+  imageUrl: string;
+  sortOrder: number;
+  isVisible: boolean;
+}
+
+export interface BookNowSectionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description: string;
+  content?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  ctaLabel?: string;
+  ctaLink?: string;
+  layout: 'text-left' | 'text-right' | 'full-width';
+  isVisible: boolean;
+  sortOrder: number;
+}
+
+export interface BookNowLandingSnapshot {
+  badgeText: string;
+  heading: string;
+  subheading: string;
+  description: string;
+  heroImageUrl: string;
+  heroImageAlt: string;
+  primaryCtaLabel: string;
+  primaryCtaLink: string;
+  secondaryCtaLabel: string;
+  secondaryCtaLink: string;
+  galleryEnabled: boolean;
+  galleryHeading: string;
+  gallerySubheading: string;
+  galleryImages: BookNowGalleryImage[];
+  sections: BookNowSectionItem[];
+  bottomCtaHeading: string;
+  bottomCtaDescription: string;
+  bottomCtaLabel: string;
+  bottomCtaLink: string;
+  seoTitle: string;
+  seoDescription: string;
+}
+
+export interface BookNowAdminState {
+  status: 'draft' | 'published';
+  hasUnpublishedChanges: boolean;
+  publishedAt?: string | null;
+  updatedAt?: string | null;
+  draft: BookNowLandingSnapshot;
+  published: BookNowLandingSnapshot;
+}
+
+
 
 

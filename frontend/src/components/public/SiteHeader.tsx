@@ -81,10 +81,7 @@ export function SiteHeader({
 
   const whatsappDigits = (content.contactWhatsapp || '01614446444').replace(/\D/g, '');
   const whatsappUrl = `https://wa.me/${whatsappDigits.startsWith('88') ? whatsappDigits : `88${whatsappDigits}`}`;
-  const landingPageUrl =
-    settings.landingPageUrl ||
-    process.env.NEXT_PUBLIC_LANDING_PAGE_URL ||
-    'https://wwwtaxvatlawaidcomlandingpage.vercel.app/';
+  const bookNowRoute = '/book-now';
 
   const openDropdown = (id: string) => {
     if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current);
@@ -367,9 +364,9 @@ export function SiteHeader({
               <span>Book an Appointment</span>
             </Link>
 
-            {/* Designated Book Now Button linking to Landing Page */}
-            <a
-              href={landingPageUrl}
+            {/* Designated Book Now Button linking to Dedicated Book Now Landing Page */}
+            <Link
+              href={bookNowRoute}
               className={`hidden sm:inline-flex items-center gap-1.5 text-xs xl:text-[13px] font-semibold px-3.5 sm:px-4 xl:px-5 py-2.5 rounded transition-all tracking-wide ${
                 isTransparent
                   ? 'bg-brandRed-600 hover:bg-brandRed-700 text-white shadow-lg shadow-brandRed-900/30 border border-brandRed-400/40'
@@ -378,7 +375,7 @@ export function SiteHeader({
             >
               <span>Book Now</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+            </Link>
 
             <button
               type="button"
@@ -513,14 +510,14 @@ export function SiteHeader({
                 <Calendar className="h-4 w-4 text-champagne-400" />
                 <span>Book an Appointment</span>
               </Link>
-              <a
-                href={landingPageUrl}
+              <Link
+                href={bookNowRoute}
                 onClick={() => setMobileOpen(false)}
                 className="inline-flex items-center justify-center gap-2 bg-brandRed-600 hover:bg-brandRed-700 text-white font-semibold py-3 px-4 rounded text-sm shadow-sm"
               >
                 <span>Book Now</span>
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </Link>
               <a
                 href="tel:01614446444"
                 className="inline-flex items-center justify-center gap-2 bg-ivory-100 border border-ivory-300 text-midnight-900 font-semibold py-3 px-4 rounded text-sm sm:col-span-2"

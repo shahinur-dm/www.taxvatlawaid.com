@@ -90,7 +90,7 @@ const websiteSettingsSchema = new Schema<IWebsiteSettings>(
     landingPageUrl: {
       type: String,
       trim: true,
-      default: 'https://wwwtaxvatlawaidcomlandingpage.vercel.app/',
+      default: '/book-now',
     },
   },
   {

@@ -8,6 +8,14 @@ import {
   updateAppointmentNotes,
   updateAppointmentStatus,
 } from '../controllers/adminAppointmentController';
+import {
+  deleteBookNowMedia,
+  discardBookNowDraft,
+  getAdminBookNowLanding,
+  publishBookNowLanding,
+  saveBookNowDraft,
+  uploadBookNowMedia,
+} from '../controllers/bookNowController';
 import { updateContent } from '../controllers/contentController';
 import {
   createArticle,
@@ -82,6 +90,8 @@ import {
 import {
   articleSchema,
   blogCategorySchema,
+  bookNowMediaUploadSchema,
+  bookNowSnapshotSchema,
   createHeroBannerSchema,
   navigationItemSchema,
   reorderHeroBannersSchema,
@@ -225,6 +235,14 @@ router.patch(
 router.post('/hero-banners/settings/reset', resetHeroBannerSettings);
 router.patch('/hero-banners/:id', validateBody(updateHeroBannerSchema), updateHeroBanner);
 router.delete('/hero-banners/:id', deleteHeroBanner);
+
+// Book Now Landing Page Management
+router.get('/book-now', getAdminBookNowLanding);
+router.put('/book-now/draft', validateBody(bookNowSnapshotSchema), saveBookNowDraft);
+router.post('/book-now/publish', publishBookNowLanding);
+router.post('/book-now/discard-draft', discardBookNowDraft);
+router.post('/book-now/media', validateBody(bookNowMediaUploadSchema), uploadBookNowMedia);
+router.delete('/book-now/media/:id', deleteBookNowMedia);
 
 export default router;
 

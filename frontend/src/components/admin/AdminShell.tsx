@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   BookOpen,
+  BookmarkCheck,
   Briefcase,
   CalendarCheck,
   Compass,
@@ -39,6 +40,7 @@ const NAV_ITEMS = [
   { label: 'Navigation Management', href: '/admin/navigation', icon: Compass },
   { label: 'Page Management', href: '/admin/pages', icon: LayoutTemplate },
   { label: 'Hero Banner', href: '/admin/hero-banner', icon: Images },
+  { label: 'Book Now Landing Page', href: '/admin/book-now', icon: BookmarkCheck },
   { label: 'Landing Page', href: '/admin/landing-page', icon: Globe },
   { label: 'Team Members', href: '/admin/team', icon: Users },
   { label: 'Photo & Video Gallery', href: '/admin/gallery', icon: Image },
@@ -127,19 +129,40 @@ export function AdminShell({ children, title, subtitle }: AdminShellProps) {
                 ? pathname === '/admin'
                 : pathname.startsWith(item.href);
 
+            const isBookNow = item.href === '/admin/book-now';
+
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
-                  active
-                    ? 'bg-brandRed-600 text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-navy-800 hover:text-white'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
+              <div key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                    active
+                      ? 'bg-brandRed-600 text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-navy-800 hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+                {isBookNow && active && (
+                  <div className="mt-1 ml-6 pl-3 border-l border-navy-700 space-y-1">
+                    {[
+                      { label: 'Landing Page Content', tab: 'content' },
+                      { label: 'Gallery Manager', tab: 'gallery' },
+                      { label: 'Preview', tab: 'preview' },
+                      { label: 'Draft / Publish', tab: 'publish' },
+                    ].map((sub) => (
+                      <Link
+                        key={sub.tab}
+                        href={`/admin/book-now?tab=${sub.tab}`}
+                        className="block px-2.5 py-1.5 rounded text-xs font-medium text-slate-300 hover:bg-navy-800 hover:text-white transition-colors"
+                      >
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
             );
           })}
         </nav>
